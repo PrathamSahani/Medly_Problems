@@ -1,0 +1,291 @@
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+
+public class QuizApp {
+    public static Scanner scanner = new Scanner(System.in);
+    public static List<Question> questions = new CopyOnWriteArrayList<>();
+    public static Map<String, User> users = new ConcurrentHashMap<>();
+    public static Object loggedInUserLock = new Object();
+    public static User loggedInUser = null;
+
+    public static void main(String[] args) {
+        addDefaultQuestions();
+        while (true) {
+            try {
+                System.out.println("\n=== Quiz Application ===");
+              System.out.println("1. Play Quiz");
+                System.out.println("2. Create Quiz");
+                System.out.println("3. Register");
+                System.out.println("4. Login");
+                System.out.println("5. Logout");
+                System.out.println("6. Exit");
+                System.out.print("Choose an option: ");
+                int choice = Integer.parseInt(scanner.nextLine());
+
+                switch (choice) {
+                    case 1 -> playQuiz();
+                    case 2 -> createQuiz();
+                    case 3 -> registerUser();
+                    case 4 -> loginUser();
+                    case 5 -> logoutUser();
+                    case 6 -> {
+                        System.out.println("Exiting the application. Goodbye!");
+                        return;
+                    }
+                    default -> System.out.println("Invalid choice. Try again.");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a valid integer.");
+            }
+        }
+    }
+
+    public static void addDefaultQuestions() {
+        questions.add(new Question("What is the capital of France?", "Paris", "London", "Berlin", "Rome", 1));
+        questions.add(new Question("What is 2 + 2?", "3", "4", "5", "6", 2));
+        questions.add(new Question("Which planet is known as the Red Planet?", "Earth", "Mars", "Venus", "Jupiter", 2));
+        questions.add(new Question("Who wrote 'Hamlet'?", "Shakespeare", "Dickens", "Austen", "Hemingway", 1));
+        questions.add(new Question("What is the boiling point of water?", "90°C", "100°C", "110°C", "120°C", 2));
+    }
+
+    public static void playQuiz() {
+        synchronized (loggedInUserLock) {
+            if (loggedInUser == null) {
+                System.out.println("Please login to play the quiz.");
+                return;
+            }
+        }
+
+        System.out.println("\n=== Play Quiz ===");
+        int score = 0;
+        long startTime = System.currentTimeMillis();
+
+        for (Question question : Collections.unmodifiableList(questions)) {
+            long currentTime = System.currentTimeMillis();
+            if ((currentTime - startTime) / 1000 >= 30) {
+                System.out.println("\nTime's up! The quiz has ended.");
+                break;
+            }
+
+            System.out.println(question.getQuestion());
+            System.out.println("1. " + question.getOption1());
+            System.out.println("2. " + question.getOption2());
+            System.out.println("3. " + question.getOption3());
+            System.out.println("4. " + question.getOption4());
+            System.out.print("Your answer: ");
+
+            try {
+                int answer = Integer.parseInt(scanner.nextLine());
+                if (answer == question.getCorrectOption()) {
+                    score += 5;
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Moving to the next question.");
+            }
+        }
+
+        System.out.println("You scored: " + score + " points.");
+        displayResult(score, questions.size());
+    }
+
+    public static void displayResult(int score, int totalQuestions) {
+        int correctAnswers = score / 5;
+        int incorrectAnswers = totalQuestions - correctAnswers;
+
+        System.out.printf("You answered %d questions correctly and %d incorrectly.%n", correctAnswers, incorrectAnswers);
+        int maxScore = totalQuestions * 5;
+
+        if (score == maxScore) {
+            System.out.println("Result: Excellent!");
+        } else if (score >= (maxScore / 2)) {
+            System.out.println("Result: Good.");
+        } else {
+            System.out.println("Result: Fail. Try again!");
+        }
+    }
+
+    public static void createQuiz() {
+        synchronized (loggedInUserLock) {
+            if (loggedInUser == null) {
+                throw new IllegalArgumentException("Please login to create a quiz.");
+            }
+        }
+
+        System.out.println("\n=== Create Quiz ===");
+
+        System.out.print("Enter the question: ");
+        String questionText = scanner.nextLine();
+        System.out.print("Enter option 1: ");
+        String option1 = scanner.nextLine();
+        System.out.print("Enter option 2: ");
+        String option2 = scanner.nextLine();
+        System.out.print("Enter option 3: ");
+        String option3 = scanner.nextLine();
+        System.out.print("Enter option 4: ");
+        String option4 = scanner.nextLine();
+        System.out.print("Enter the correct option (1-4): ");
+
+        try {
+            int correctOption = Integer.parseInt(scanner.nextLine());
+            if (correctOption < 1 || correctOption > 4) {
+                throw new IllegalArgumentException("Correct option must be between 1 and 4.");
+            }
+
+            if (questionText.isBlank() || option1.isBlank() || option2.isBlank() || option3.isBlank() || option4.isBlank()) {
+                throw new IllegalArgumentException("All fields are required.");
+            }
+
+            Set<String> uniqueOptions = new HashSet<>(Arrays.asList(option1, option2, option3, option4));
+            if (uniqueOptions.size() < 4) {
+                throw new IllegalArgumentException("Options must be unique.");
+            }
+
+            for (Question question : questions) {
+                if (question.getQuestion().equalsIgnoreCase(questionText)) {
+                    throw new IllegalArgumentException("The question already exists.");
+                }
+            }
+
+            questions.add(new Question(questionText, option1, option2, option3, option4, correctOption));
+            System.out.println("Question added successfully!");
+
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid input for the correct option. Please enter a number between 1 and 4.");
+        }
+    }
+
+
+    public static void registerUser() {
+    System.out.println("\n=== Register ===");
+    System.out.print("Enter username: ");
+    String username = scanner.nextLine();
+    System.out.print("Enter email: ");
+    String email = scanner.nextLine();
+    System.out.print("Enter password: ");
+    String password = scanner.nextLine();
+
+
+        if (username.length() < 3) {
+            throw new IllegalArgumentException("Username must be at least 3 characters long.");
+        }
+
+        if (!email.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
+            throw new IllegalArgumentException("Invalid email format.");
+        }
+
+        if (password.length() < 8) {
+            throw new IllegalArgumentException("Password must be at least 8 characters long.");
+        }
+
+        for (User user : users.values()) {
+            if (user.getUsername().equalsIgnoreCase(username)) {
+                throw new IllegalArgumentException("Username is already taken.");
+            }
+        }
+
+        if (users.containsKey(email)) {
+            throw new IllegalArgumentException("Email is already registered. Try logging in.");
+        }
+
+        users.put(email, new User(username, email, password));
+        System.out.println("Registration successful!");
+
+}  
+
+    public static void loginUser() {
+        System.out.println("\n=== Login ===");
+        System.out.print("Enter email: ");
+        String email = scanner.nextLine();
+        System.out.print("Enter password: ");
+        String password = scanner.nextLine();
+
+        User user = users.get(email);
+        if (user == null || !user.getPassword().equals(password)) {
+            System.out.println("Invalid email or password. Try again.");
+            return;
+        }
+
+        synchronized (loggedInUserLock) {
+            loggedInUser = user;
+        }
+        System.out.println("Login successful! Welcome, " + loggedInUser.getUsername());
+    }
+
+    public static void logoutUser() {
+        synchronized (loggedInUserLock) {
+            if (loggedInUser == null) {
+                System.out.println("No user is currently logged in.");
+                return;
+            }
+            loggedInUser = null;
+        }
+        System.out.println("Logged out successfully.");
+    }
+}
+
+
+// Question Class
+class Question {
+    public String question;
+    public String option1, option2, option3, option4;
+    public int correctOption;
+
+    public Question(String question, String option1, String option2, String option3, String option4, int correctOption) {
+        this.question = question;
+        this.option1 = option1;
+        this.option2 = option2;
+        this.option3 = option3;
+        this.option4 = option4;
+        this.correctOption = correctOption;
+    }
+
+    public String getQuestion() {
+        return question;
+    }
+
+    public String getOption1() {
+        return option1;
+    }
+
+    public String getOption2() {
+        return option2;
+    }
+
+    public String getOption3() {
+        return option3;
+    }
+
+    public String getOption4() {
+        return option4;
+    }
+
+    public int getCorrectOption() {
+        return correctOption;
+    }
+}
+
+// User Class
+class User {
+    public String username;
+    public String email;
+    public String password;
+
+    public User(String username, String email, String password) {
+        this.username = username;
+        this.email = email;
+        this.password = password;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+    public String getEmail(){
+        return email;
+    }
+}
