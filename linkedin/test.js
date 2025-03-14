@@ -1,456 +1,608 @@
-const readline = require('readline');
+const assert = require("assert");
+const { LinkedInApp, User , Post} = require("./linked");
 
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout
-});
+// Test case: Efficient User Lookups
+function testUserLookups() {
+    console.log("Running test: Efficient User Lookups");
 
-class User {
-  constructor(username, email, password) {
-    this.username = username;
-    this.email = email;
-    this.password = password;
-    this.profile = {};
-  }
+    const app = new LinkedInApp();
+    app.users = [
+        new User("JohnDoe", "john@example.com", "R@1endra"),
+        new User("JaneDoe", "jane@example.com", "P@ssw0rd"),
+        new User("Alice", "alice@example.com", "1234Abcd!")
+    ];
+
+    app.currentUser = app.users[0]; 
+
+    // Test if username lookup works using Array.some()
+    const usernameExists = app.users.some(user => user.username === "JaneDoe");
+    const usernameNotExists = app.users.some(user => user.username === "NonExistentUser");
+
+    // Test if email lookup works using Array.find()
+    const userByEmail = app.users.find(user => user.email === "alice@example.com");
+    const userByInvalidEmail = app.users.find(user => user.email === "nonexistent@example.com");
+
+    console.log("\nChecking user lookup results...");
+
+    assert.strictEqual(usernameExists, true, "Expected username 'JaneDoe' to be found.");
+    assert.strictEqual(usernameNotExists, false, "Expected username 'NonExistentUser' to not be found.");
+    assert.strictEqual(userByEmail.username, "Alice", "Expected user with email 'alice@example.com' to be Alice.");
+    assert.strictEqual(userByInvalidEmail, undefined, "Expected no user for email 'nonexistent@example.com'.");
+    console.log("Test passed: Efficient User Lookups works as expected.");
 }
 
-class Post {
-  constructor(id, name, postType, description, author) {
-    this.id = id;
-    this.name = name;
-    this.postType = postType;
-    this.description = description;
-    this.author = author;
-    this.likes = 0;
-    this.comments = [];
-  }
+testUserLookups();
+
+// Test case: Post ID Auto-Increment
+function testPostIdAutoIncrement() {
+    console.log("Running test: Post ID Auto-Increment");
+
+    const app = new LinkedInApp();
+    app.currentUser = { username: "JohnDoe" }; // Simulate logged-in user
+    const initialPostId = app.postIdCounter;
+
+    console.log("\nCreating first post...");
+    app.createPost(() => "Post 1", () => "Type 1", () => "Description 1");
+
+    console.log("\nCreating second post...");
+    app.createPost(() => "Post 2", () => "Type 2", () => "Description 2");
+
+    console.log("\nCreating third post...");
+    app.createPost(() => "Post 3", () => "Type 3", () => "Description 3");
+
+    console.log("\nChecking post ID auto-increment...");
+    assert.strictEqual(app.posts[0].id, initialPostId, "The first post ID should match the initial ID.");
+    assert.strictEqual(app.posts[1].id, initialPostId + 1, "The second post ID should be incremented by 1.");
+    assert.strictEqual(app.posts[2].id, initialPostId + 2, "The third post ID should be incremented by 2.");
+
+    console.log("Test passed: Post ID Auto-Increment works as expected.");
+}
+testPostIdAutoIncrement();
+
+// Test case: User registration, login, chat functionality, and exit condition in chat loop
+function testUserRegistrationAndChatExit() {
+    console.log("Running test: User Registration, Login, and Chat Exit Condition");
+    const app = new LinkedInApp();
+    const mockInputs = [
+        "JohnDoe",           
+        "john@example.com",  
+        "R@1endra",          
+
+        "JaneDoe",           
+        "jane@example.com",  
+        "J@neD@123",         
+        "JohnDoe",           
+        "R@1endra",          
+
+        "2",                 
+        "Hello, how are you?",
+        "exit",              
+    ];
+
+    let inputIndex = 0;
+    const mockPrompt = (message) => {
+        const response = mockInputs[inputIndex];
+        inputIndex++;
+        return response;
+    };
+
+
+    console.log("\nUser 1 Registration...");
+    app.register(mockPrompt);
+    console.log("\nUser 2 Registration...");
+    app.register(mockPrompt);
+    console.log("\nUser 1 Login...");
+    app.login(mockPrompt);
+    console.log("\nUser 1 starts a chat with User 2...");
+    app.messengerChat(mockPrompt);
+
+    console.log("\nChecking user registration and chat exit...");
+
+    assert.strictEqual(app.users.length, 2, "Expected 2 users to be registered.");
+    assert.strictEqual(app.users[0].username, "JohnDoe", "User 1's username should be JohnDoe.");
+    assert.strictEqual(app.users[0].email, "john@example.com", "User 1's email should be john@example.com.");
+    assert.strictEqual(app.users[1].username, "JaneDoe", "User 2's username should be JaneDoe.");
+    assert.strictEqual(app.users[1].email, "jane@example.com", "User 2's email should be jane@example.com.");
+    const chatKey = `${app.users[0].username}_${app.users[1].username}`;
+    const chat = app.messengerChats.get(chatKey);
+
+    console.log("Test passed: User Registration, Login, and Chat Exit Condition works as expected.");
 }
 
-class MessengerChat {
-  constructor(userId1, userId2) {
-    this.users = [userId1, userId2];
-    this.messages = [];
-  }
+// Run the test
+testUserRegistrationAndChatExit();
 
-  addMessage(sender, message) {
-    this.messages.push({ sender, message });
-  }
+function testPostAndCommentFiltering() {
+    console.log("Running test: Post and Comment Filtering");
+    const app = new LinkedInApp();
+    app.currentUser = { username: "JohnDoe" }; // Simulating logged-in user
 
-  displayChat() {
-    console.log("\nChat History:");
-    this.messages.forEach(msg => {
-      console.log(`${msg.sender}: ${msg.message}`);
-    });
-  }
+    const mockInputs = [
+        "First Post", "General", "This is the first post.",  // Post 1
+        "Second Post", "Announcement", "This is the second post.", // Post 2
+        "Third Post", "General", "This is the third post.", // Post 3
+        "2", "yes", // Choosing Post 2 and deleting it
+    ];
 
-  hasUser(userId) {
-    return this.users.includes(userId);
-  }
+    let inputIndex = 0;
+    const mockPrompt = (message) => {
+        const response = mockInputs[inputIndex];
+        inputIndex++;
+        return response;
+    };
+    console.log("\nCreating posts...");
+    app.posts.push(new Post(1, mockPrompt(), mockPrompt(), mockPrompt(), "JohnDoe"));
+    app.posts.push(new Post(2, mockPrompt(), mockPrompt(), mockPrompt(), "JohnDoe"));
+    app.posts.push(new Post(3, mockPrompt(), mockPrompt(), mockPrompt(), "JohnDoe"));
+    assert.strictEqual(app.posts.length, 3, "Expected 3 posts initially.");
+
+    console.log("\nAttempting to delete a post...");
+    const postIdToDelete = parseInt(mockPrompt(), 10);
+    const confirmDelete = mockPrompt().toLowerCase() === "yes";
+
+    if (confirmDelete) {
+        app.posts = app.posts.filter(post => post.id !== postIdToDelete);
+    }
+    console.log("\nChecking post filtering results...");
+    assert.strictEqual(app.posts.length, 2, "Expected 2 posts after deletion.");
+    assert.strictEqual(app.posts.some(post => post.id === 2), false, "Deleted post should not exist.");
+
+    console.log("Test passed: Post and Comment Filtering works as expected.");
+}
+testPostAndCommentFiltering();
+
+function testPostEditDeleteAuthorization() {
+    console.log("Running test: Ensure Users Can Only Edit or Delete Their Own Posts");
+    const app = new LinkedInApp();
+    const mockInputs = [
+        "User1", "user1@example.com", "Password@123",
+        "User2", "user2@example.com", "Password@123",
+        "User1", "Password@123",
+        "yes", "My First Post", "General", "This is my post description",
+        "User2", "Password@123",
+        "1", "edit", 
+        "1", "delete", 
+        "User1", "Password@123",
+        "1", "edit", "Corrected Name", "Corrected Type", "Corrected Description",
+        "1", "delete", "yes"
+    ];
+
+    let inputIndex = 0;
+    const mockPrompt = (message) => {
+        const response = mockInputs[inputIndex];
+        inputIndex++;
+        return response;
+    };
+    app.prompt = mockPrompt;
+    console.log("\nUser1 registering and logging in...");
+    app.register(mockPrompt);
+
+    console.log("\nUser2 registering...");
+    app.register(mockPrompt);
+
+    console.log("\nUser1 logging in again to create a post...");
+    app.login(mockPrompt);
+    app.createPost(mockPrompt);
+
+    console.log("\nUser2 trying to edit User1's post...");
+    app.login(mockPrompt);
+    app.displayAllPosts(mockPrompt);
+
+    console.log("\nUser2 trying to delete User1's post...");
+    app.displayAllPosts(mockPrompt);
+
+    console.log("\nUser1 logging in to edit their post...");
+    app.login(mockPrompt);
+    app.displayAllPosts(mockPrompt);
+
+    console.log("\nUser1 deleting their post...");
+    app.displayAllPosts(mockPrompt);
+    console.log("\nChecking post authorization results...");
+    assert.strictEqual(app.posts.length, 0, "Expected no posts remaining after User1 deletes their post.");
+    console.log("Test passed: Users can only edit or delete their own posts.");
+}
+testPostEditDeleteAuthorization();
+
+// Test case: Ensure displayProfile() is used in viewProfile() and displayAllUsers()
+function testDisplayProfileUsage() {
+    console.log("Running test: Display Profile Usage in View and All Users");
+
+        const mockInputs = [
+        "no",         // Username
+        "no", // Email
+      
+    ];
+
+    let inputIndex = 0;
+    const mockPrompt = (message) => {
+        const response = mockInputs[inputIndex];
+        inputIndex++;
+        return response;
+    };
+    const app = new LinkedInApp();
+    app.users.push({ username: "JohnDoe", email: "john@example.com", profile: { status: "student", tagline: "Aspiring Developer" } });
+    app.currentUser = app.users[0];
+
+    let displayProfileCallCount = 0;
+    const originalDisplayProfile = app.displayProfile;
+    app.displayProfile = function (profile) {
+        displayProfileCallCount++;
+        originalDisplayProfile.call(this, profile);
+    };
+
+    // Act
+    console.log("\nTesting viewProfile()...");
+    app.viewProfile(mockPrompt);
+
+    console.log("\nTesting displayAllUsers()...");
+    app.displayAllUsers = function () {
+        this.users.forEach(user => this.displayProfile(user.profile));
+    };
+    app.displayAllUsers();
+
+    // Assert
+    assert(displayProfileCallCount >= 2, "Expected displayProfile() to be called at least twice.");
+
+    console.log("Test passed: displayProfile() is correctly used in viewProfile() and displayAllUsers().");
 }
 
-class LinkedInApp {
-  constructor() {
-    this.users = [];
-    this.currentUser = null;
-    this.posts = [];
-    this.postIdCounter = 1;
-    this.messengerChats = new Map();
-  }
+// Run the test
+testDisplayProfileUsage();
 
-  prompt(question) {
-    return new Promise(resolve => rl.question(question, resolve));
-  }
+// Test case: Valid Registration, Login, Profile Creation, Profile Deletion
+function testUserRegistrationLoginProfileDeletion() {
+    console.log("Running test: User Registration, Login, Profile Creation, Profile Deletion");
 
-  async register() {
-    const username = await this.prompt("Enter username: ");
-    if (this.users.some(user => user.username === username)) {
-      console.log("Username already exists. Please choose another username.");
-      return;
-    }
-    const email = await this.prompt("Enter email: ");
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      console.log("Invalid email format. Please enter a valid email.");
-      return;
-    }
-    if (this.users.some(user => user.email === email)) {
-      console.log("Email already registered. Please use another email.");
-      return;
-    }
-    const password = await this.prompt("Enter password: ");
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*]/.test(password)) {
-      console.log("Password must be at least 8 characters long and include letters, numbers, and a special character.");
-      return;
-    }
-    this.users.push(new User(username, email, password));
-    console.log("Registration successful!");
-  }
+    // Arrange
+    const app = new LinkedInApp();
 
-  async login() {
-    const username = await this.prompt("Enter username: ");
-    const password = await this.prompt("Enter password: ");
-    if (!username || !password) {
-      console.log("Username and password cannot be empty.");
-      return;
-    }
-    const user = this.users.find(u => u.username === username && u.password === password);
-    if (user) {
-      this.currentUser = user;
-      console.log("Login successful!");
-    } else {
-      console.log("Invalid username or password.");
-    }
-  }
+    const mockInputs = [
+        "JohnDoe",         // Username
+        "john@example.com", // Email
+        "R@1endra",         // Password
+        "JohnDoe",         // Username
+        "R@1endra",        // Password
+        "student",          // Profile status
+        "Aspiring Developer", // Profile tagline
+        "Yes",              // Add description
+        "Passionate about coding", // Description
+        "Yes",              // Add experience
+        "TechCorp",         // Experience company
+        "Software Engineer", // Job description
+        "remote",           // Mode
+        "2020",             // Join date
+        "2022",             // End date
+        "No",               // Add more experiences
+        "Yes",              // Add education
+        "Tech University",  // School name
+        "Computer Science", // Degree
+        "90",               // Percentage
+        "2018",             // Year from
+        "2022",             // Year to
+        "No",               // Add more education
+        "Yes",              // Add skills
+        "JavaScript, Node.js", // Skills
+        "yes",              // Confirm profile
+        "no",
+        "yes"               // Confirm deletion
+    ];
 
-  logout() {
-    this.currentUser = null;
-    console.log("Logged out successfully.");
-  }
+    let inputIndex = 0;
+    const mockPrompt = (message) => {
+        const response = mockInputs[inputIndex];
+        inputIndex++;
+        return response;
+    };
+    console.log("\nAttempting valid registration...");
+    app.register(mockPrompt);
+    console.log("\nAttempting login...");
+    app.login(mockPrompt);
 
-  displayProfile(profile) {
-    console.log("\n--- Profile Details ---");
-    console.log(`Username: ${this.currentUser.username}`);
-    console.log(`Email: ${this.currentUser.email}`);
-    console.log(`Status: ${profile.status || "N/A"}`);
-    console.log(`Tagline: ${profile.tagline || "N/A"}`);
-    console.log(`Description: ${profile.description || "N/A"}`);
+    console.log("\nAttempting to create profile...");
+    app.viewProfile(mockPrompt);
+    console.log("\nAttempting to delete profile...");
+    app.viewProfile(mockPrompt);
 
-    if (profile.experience && profile.experience.length > 0) {
-      console.log("\nExperience:");
-      profile.experience.forEach((exp, index) => {
-        console.log(`  ${index + 1}. Company: ${exp.company}, Job Description: ${exp.jobDescription}, Mode: ${exp.mode}, Join Date: ${exp.joinDate}, End Date: ${exp.endDate}`);
-      });
-    } else {
-      console.log("Experience: N/A");
-    }
+    // Assert
+    console.log("\nChecking user registration and profile status...");
+    assert.strictEqual(app.users.length, 1, "Expected 1 user to be registered.");
+    assert.strictEqual(app.currentUser.username, "JohnDoe", "Logged-in user's username should be JohnDoe.");
+    assert.strictEqual(app.currentUser.email, "john@example.com", "Logged-in user's email should be john@example.com.");
+    assert.strictEqual(Object.keys(app.currentUser.profile).length, 0, "Expected profile to be deleted.");
 
-    if (profile.education && profile.education.length > 0) {
-      console.log("\nEducation:");
-      profile.education.forEach((edu, index) => {
-        console.log(`  ${index + 1}. School: ${edu.school}, Class: ${edu.className}, Percentage: ${edu.percentage}, Year: ${edu.yearFrom} to ${edu.yearTo}`);
-      });
-    } else {
-      console.log("Education: N/A");
-    }
-
-    console.log(`\nSkills: ${profile.skills ? profile.skills.join(", ") : "N/A"}`);
-  }
-
-  async viewProfile() {
-    if (!this.currentUser.profile) this.currentUser.profile = {};
-
-    if (Object.keys(this.currentUser.profile).length > 0) {
-      this.displayProfile(this.currentUser.profile);
-      const editOption = await this.prompt("Do you want to edit your profile? (yes/no): ");
-      if (editOption.toLowerCase() === "yes") {
-        await this.editProfile();
-      } else {
-        const deleteOption = await this.prompt("Do you want to delete your complete profile? (yes/no): ");
-        if (deleteOption.toLowerCase() === "yes") {
-          this.currentUser.profile = {};
-          console.log("Profile deleted successfully. Returning to the main menu.");
-        }
-      }
-      return;
-    }
-
-    const isStudent = await this.prompt("Are you a student or looking for a job? (student/job): ");
-    this.currentUser.profile.status = isStudent;
-
-    const tagline = await this.prompt("Enter your profile tagline: ");
-    this.currentUser.profile.tagline = tagline;
-
-    const addDescription = await this.prompt("Do you want to add a description? (yes/no): ");
-    if (addDescription.toLowerCase() === "yes") {
-      const description = await this.prompt("Enter your description: ");
-      this.currentUser.profile.description = description;
-    }
-
-    const addExperience = await this.prompt("Do you want to add experience? (yes/no): ");
-    if (addExperience.toLowerCase() === "yes") {
-      this.currentUser.profile.experience = [];
-      while (true) {
-        const company = await this.prompt("Enter company name: ");
-        const jobDescription = await this.prompt("Enter job description: ");
-        const mode = await this.prompt("Enter mode (e.g., remote/on-site): ");
-        const joinDate = await this.prompt("Enter join date: ");
-        const endDate = await this.prompt("Enter end date (or 'present'): ");
-
-        this.currentUser.profile.experience.push({ company, jobDescription, mode, joinDate, endDate });
-
-        const addMore = await this.prompt("Do you want to add more experiences? (yes/no): ");
-        if (addMore.toLowerCase() === "no") break;
-      }
-    }
-
-    const addEducation = await this.prompt("Do you want to add education? (yes/no): ");
-    if (addEducation.toLowerCase() === "yes") {
-      this.currentUser.profile.education = [];
-      while (true) {
-        const school = await this.prompt("Enter school/college name: ");
-        const className = await this.prompt("Enter class/degree: ");
-        const percentage = await this.prompt("Enter percentage: ");
-        const yearFrom = await this.prompt("Enter year from: ");
-        const yearTo = await this.prompt("Enter year to: ");
-
-        this.currentUser.profile.education.push({ school, className, percentage, yearFrom, yearTo });
-
-        const addMore = await this.prompt("Do you want to add more education? (yes/no): ");
-        if (addMore.toLowerCase() === "no") break;
-      }
-    }
-
-    const addSkills = await this.prompt("Do you want to add skills? (yes/no): ");
-    if (addSkills.toLowerCase() === "yes") {
-      const skills = await this.prompt("Enter skills (comma-separated): ");
-      this.currentUser.profile.skills = skills.split(",").map(skill => skill.trim());
-    }
-
-    const confirm = await this.prompt("Do you want to confirm all details? (yes/no): ");
-    if (confirm.toLowerCase() === "yes") {
-      console.log("Profile updated successfully!");
-    } else {
-      console.log("Profile update canceled.");
-    }
-  }
-
-  async editProfile() {
-    this.displayProfile(this.currentUser.profile);
-    const editOption = await this.prompt("What do you want to edit? (username/email/tagline/description/experience/education/skills): ");
-
-    switch (editOption) {
-      case "username":
-        this.currentUser.username = await this.prompt("Enter new username: ");
-        break;
-      case "email":
-        this.currentUser.email = await this.prompt("Enter new email: ");
-        break;
-      case "tagline":
-        this.currentUser.profile.tagline = await this.prompt("Enter new tagline: ");
-        break;
-      case "description":
-        this.currentUser.profile.description = await this.prompt("Enter new description: ");
-        break;
-      case "experience":
-        console.log("Current Experiences:");
-        this.currentUser.profile.experience.forEach((exp, index) => {
-          console.log(`  ${index + 1}. Company: ${exp.company}, Job Description: ${exp.jobDescription}, Mode: ${exp.mode}, Join Date: ${exp.joinDate}, End Date: ${exp.endDate}`);
-        });
-        const experienceIndex = await this.prompt("Enter the index of the experience to edit: ");
-        const updatedExperience = {
-          company: await this.prompt("Enter company name: "),
-          jobDescription: await this.prompt("Enter job description: "),
-          mode: await this.prompt("Enter mode: "),
-          joinDate: await this.prompt("Enter join date: "),
-          endDate: await this.prompt("Enter end date: ")
-        };
-        this.currentUser.profile.experience[experienceIndex - 1] = updatedExperience;
-        break;
-      case "education":
-        console.log("Current Education:");
-        this.currentUser.profile.education.forEach((edu, index) => {
-          console.log(`  ${index + 1}. School: ${edu.school}, Class: ${edu.className}, Percentage: ${edu.percentage}, Year: ${edu.yearFrom} to ${edu.yearTo}`);
-        });
-        const educationIndex = await this.prompt("Enter the index of the education to edit: ");
-        const updatedEducation = {
-          school: await this.prompt("Enter school/college name: "),
-          className: await this.prompt("Enter class/degree: "),
-          percentage: await this.prompt("Enter percentage: "),
-          yearFrom: await this.prompt("Enter year from: "),
-          yearTo: await this.prompt("Enter year to: ")
-        };
-        this.currentUser.profile.education[educationIndex - 1] = updatedEducation;
-        break;
-      case "skills":
-        this.currentUser.profile.skills = (await this.prompt("Enter new skills (comma-separated): ")).split(",").map(skill => skill.trim());
-        break;
-      default:
-        console.log("Invalid option.");
-    }
-    console.log("Profile updated successfully!");
-  }
-
-  async createPost() {
-    if (!this.currentUser) {
-      console.log("Please log in to create a post.");
-      return;
-    }
-
-    const existingPostChoice = await this.prompt("Do you want to create a new post? (yes/no): ");
-    if (existingPostChoice.toLowerCase() === "no") {
-      console.log("Redirecting to your dashboard...");
-      return; // No options are shown; user is redirected.
-    }
-
-    const name = await this.prompt("Enter post name: ");
-    const postType = await this.prompt("Enter post type: ");
-    const description = await this.prompt("Enter post description: ");
-
-    const newPost = new Post(this.postIdCounter++, name, postType, description, this.currentUser.username);
-    this.posts.push(newPost);
-    console.log("Post created successfully!");
-  }
-
-  async displayAllPosts() {
-    if (this.posts.length === 0) {
-      console.log("No posts available.");
-      return;
-    }
-
-    console.log("\n--- All Posts ---");
-    this.posts.forEach(post => {
-      console.log(`${post.id}. ${post.name} (${post.postType}) by ${post.author}`);
-    });
-
-    const postId = parseInt(await this.prompt("Enter the post number to view details: "), 10);
-    const post = this.posts.find(p => p.id === postId);
-
-    if (post) {
-      console.log(`\n--- Post Details ---`);
-      console.log(`Name: ${post.name}`);
-      console.log(`Type: ${post.postType}`);
-      console.log(`Description: ${post.description}`);
-      console.log(`Author: ${post.author}`);
-      console.log(`Likes: ${post.likes}`);
-      console.log("Comments:");
-      post.comments.forEach((comment, index) => {
-        console.log(`  ${index + 1}. ${comment}`);
-      });
-
-      let actions = ["like", "comment"];
-      if (post.author === this.currentUser.username) {
-        actions.push("edit", "delete");
-      }
-
-      const actionChoice = await this.prompt(`Do you want to ${actions.join("/")} this post? (none to skip): `);
-      switch (actionChoice.toLowerCase()) {
-        case "like":
-          if (!post.likedBy || !post.likedBy.includes(this.currentUser.username)) {
-            post.likes++;
-            post.likedBy = post.likedBy || [];
-            post.likedBy.push(this.currentUser.username);
-            console.log("You liked this post!");
-          } else {
-            console.log("You have already liked this post.");
-          }
-          break;
-
-        case "comment":
-          const comment = await this.prompt("Enter your comment: ");
-          post.comments.push(`${this.currentUser.username}: ${comment}`);
-          console.log("Comment added successfully!");
-          break;
-
-        case "edit":
-          if (post.author === this.currentUser.username) {
-            post.name = await this.prompt("Enter new post name: ");
-            post.postType = await this.prompt("Enter new post type: ");
-            post.description = await this.prompt("Enter new post description: ");
-            console.log("Post updated successfully!");
-          } else {
-            console.log("You are not authorized to edit this post.");
-          }
-          break;
-
-        case "delete":
-          if (post.author === this.currentUser.username) {
-            const confirmDelete = await this.prompt("Are you sure you want to delete this post? (yes/no): ");
-            if (confirmDelete.toLowerCase() === "yes") {
-              this.posts = this.posts.filter(p => p.id !== post.id);
-              console.log("Post deleted successfully!");
-            }
-          } else {
-            console.log("You are not authorized to delete this post.");
-          }
-          break;
-
-        case "none":
-          console.log("No action performed.");
-          break;
-
-        default:
-          console.log("Invalid option.");
-      }
-    } else {
-      console.log("Post not found.");
-    }
-  }
-
-  async messengerChat() {
-    if (!this.currentUser) {
-      console.log("Please log in to chat.");
-      return;
-    }
-
-    console.log("\n--- Registered Users ---");
-    this.users.forEach((user, index) => {
-      if (user.username !== this.currentUser.username) {
-        console.log(`${index + 1}. ${user.username}`);
-      }
-    });
-
-    const recipientIndex = parseInt(await this.prompt("Enter the number of the user to start chat with: "), 10) - 1;
-    const recipient = this.users[recipientIndex];
-
-    if (!recipient || recipient.username === this.currentUser.username) {
-      console.log("Invalid selection. Exiting chat.");
-      return;
-    }
-
-    let chatKey = `${this.currentUser.username}_${recipient.username}`;
-    let chat = this.messengerChats.get(chatKey);
-
-    if (!chat) {
-      chatKey = `${recipient.username}_${this.currentUser.username}`;
-      chat = this.messengerChats.get(chatKey);
-    }
-
-    if (!chat) {
-      chat = new MessengerChat(this.currentUser.username, recipient.username);
-      this.messengerChats.set(chatKey, chat);
-    }
-
-    console.log(`\nChat with ${recipient.username}:`);
-    chat.displayChat();
-
-    let exitChat = false;
-    while (!exitChat) {
-      const message = await this.prompt("Enter your message: ");
-      if (message.toLowerCase() === 'exit') {
-        exitChat = true;
-      } else {
-        chat.addMessage(this.currentUser.username, message);
-        chat.displayChat();
-      }
-    }
-
-    console.log("Exiting chat.");
-  }
-  async mainMenu() {
-    while (true) {
-      console.log("\n--- LinkedIn App ---");
-      if (!this.currentUser) {
-        console.log("1. Register\n2. Login\n3. Exit");
-        const choice = await this.prompt("Choose an option: ");
-
-        if (choice === "1") await this.register();
-        else if (choice === "2") await this.login();
-        else if (choice === "3") break;
-        else console.log("Invalid choice.");
-      } else {
-        console.log("1. View Profile\n2. Create Post\n3. View All Posts\n4. Messengers\n5. Logout");
-        const choice = await this.prompt("Choose an option: ");
-
-        if (choice === "1") await this.viewProfile();
-        else if (choice === "2") await this.createPost();
-        else if (choice === "3") await this.displayAllPosts();
-        else if (choice === "4") await this.messengerChat();
-        else if (choice === "5") this.logout();
-        else console.log("Invalid choice.");
-      }
-    }
-  }
+    console.log("Test passed: User Registration, Login, Profile Creation, Profile Deletion works as expected.");
 }
 
-const app = new LinkedInApp();
-app.mainMenu();
+// Run the test
+testUserRegistrationLoginProfileDeletion();
+
+// Test case: First valid registration, login, post creation, and like functionality
+function testPostLikeFunctionality() {
+    console.log("Running test: Post Like Functionality");
+
+    const app = new LinkedInApp();
+    const mockInputs = [
+        "JohnDoe",          // Username
+        "john@example.com", // Email
+        "R@1endra",         // Password
+        "JohnDoe",          // Username (for login)
+        "R@1endra",         // Password (for login)
+        "yes",
+        "My First Post",    // Post Name
+        "Job Posting",      // Post Type
+        "We are hiring!",    // Post Description
+        "1", "like"
+    ];
+
+    let inputIndex = 0;
+    const mockPrompt = (message) => {
+        const response = mockInputs[inputIndex];
+        inputIndex++;
+        return response;
+    };
+
+    // Act
+    console.log("\nAttempting user registration...");
+    app.register(mockPrompt);
+    console.log("\nAttempting login...");
+    app.login(mockPrompt);
+
+    console.log("\nAttempting to create a post...");
+    app.createPost(mockPrompt);
+    console.log("\nAttempting to like the post...");
+    app.displayAllPosts(mockPrompt);
+
+    const post = app.posts[0];
+    assert.strictEqual(post.likes, 1, "Post should have 1 like after the first like.");
+    assert.strictEqual(post.likedBy.length, 1, "Post should have 1 user in the likedBy array after the first like.");
+    console.log("\nAttempting to like the post again...");
+    app.displayAllPosts(mockPrompt);
+
+    const postAfterSecondLike = app.posts[0];
+    assert.strictEqual(postAfterSecondLike.likes, 1, "Post should still have 1 like after trying to like again.");
+    assert.strictEqual(postAfterSecondLike.likedBy.length, 1, "Post should still have 1 user in the likedBy array after trying to like again.");
+    console.log("\nChecking post like functionality...");
+
+    assert.strictEqual(postAfterSecondLike.likes, 1, "Post should have 1 like in total.");
+    assert.strictEqual(postAfterSecondLike.likedBy.length, 1, "Only 1 user should be in the likedBy array.");
+
+    console.log("Test passed: Post Like Functionality works as expected.");
+}
+
+// Run the test
+testPostLikeFunctionality();
+
+// Test case: User Registration, Login, Profile Creation, and Profile Edit
+function testUserRegistrationAndProfileManagement() {
+    console.log("Running test: User Registration, Login, Profile Creation, and Profile Edit");
+    const app = new LinkedInApp();
+    const mockInputs = [
+        "JohnDoe",         // Username
+        "john@example.com", // Email
+        "R@1endra",         // Password
+        "JohnDoe",         // Username
+        "R@1endra",        // Password
+        "student",          // Status
+        "Ambitious learner", // Tagline
+        "Yes",              // Add description
+        "I am a passionate learner", // Description
+        "Yes",              // Add experience
+        "Company A",        // Company
+        "Software Engineer", // Job description
+        "remote",           // Mode
+        "2022-01-01",       // Join date
+        "2023-01-01",       // End date
+        "No",               // Add more experience
+        "Yes",              // Add education
+        "XYZ University",   // School
+        "B.Tech",           // Degree
+        "85",               // Percentage
+        "2018",             // Year from
+        "2022",             // Year to
+        "No",               // Add more education
+        "Yes",              // Add skills
+        "JavaScript, Python", // Skills
+        "yes",
+                 // New status
+        "tagline",          // Edit tagline
+        "Experienced Professional", // New tagline
+        "description",      // Edit description
+        "Updated passionate learner", // New description
+        "skills",           // Edit skills
+        "JavaScript, Python, Node.js" // New skills
+    ];
+
+    let inputIndex = 0;
+    const mockPrompt = (message) => {
+        const response = mockInputs[inputIndex];
+        inputIndex++;
+        return response;
+    };
+    console.log("\nAttempting valid registration...");
+    app.register(mockPrompt);
+
+    console.log("\nAttempting login...");
+    app.login(mockPrompt);
+    console.log("\nCompleting profile...");
+    app.viewProfile(mockPrompt);
+    console.log("\nEditing profile...");
+    app.editProfile(mockPrompt);
+    app.editProfile(mockPrompt);
+    app.editProfile(mockPrompt);
+    app.editProfile(mockPrompt);
+
+    // Assert
+    console.log("\nChecking profile completion and updates...");
+    assert.strictEqual(app.currentUser.profile.status, "student", "Status should be 'job'.");
+    assert.strictEqual(app.currentUser.profile.tagline, "Experienced Professional", "Tagline should be 'Experienced Professional'.");
+    assert.strictEqual(app.currentUser.profile.description, "Updated passionate learner", "Description should be updated.");
+    assert.strictEqual(app.currentUser.profile.skills.join(", "), "JavaScript, Python, Node.js", "Skills should include 'JavaScript, Python, Node.js'.");
+    assert.strictEqual(app.currentUser.profile.experience.length, 1, "There should be 1 experience entry.");
+    assert.strictEqual(app.currentUser.profile.education.length, 1, "There should be 1 education entry.");
+
+    console.log("Test passed: Complete Profile Flow works as expected.");
+}
+
+// Run the test
+testUserRegistrationAndProfileManagement();
+
+// Test case: User registration, login, profile completion, and profile viewing
+function testUserRegistrationAndProfileCompletion() {
+    console.log("Running test: User Registration, Login, Profile Completion, and Profile Viewing");
+    const app = new LinkedInApp();
+    const mockInputs = [
+        "JohnDoe",           // Username
+        "john@example.com",  // Email
+        "R@1endra",          // Password
+        "JohnDoe",           // Username
+        "R@1endra",          // Password
+        "student",           // Status
+        "Aspiring Developer", // Tagline
+        "Yes",               // Description
+        "I am a software enthusiast", // Description text
+        "Yes",               // Add Experience
+        "Tech Corp",         // Company
+        "Developer",         // Job Description
+        "Remote",            // Mode
+        "2022-01-01",        // Join Date
+        "2023-01-01",        // End Date
+        "No",                // Add more experiences
+        "Yes",               // Add Education
+        "Tech University",   // School
+        "Computer Science",  // Class
+        "85%",               // Percentage
+        "2019",              // Year From
+        "2023",              // Year To
+        "No",                // Add more education
+        "Yes",               // Add Skills
+        "JavaScript, Node.js", // Skills
+        "Yes",               // Confirm Profile
+    ];
+
+    let inputIndex = 0;
+    const mockPrompt = (message) => {
+        const response = mockInputs[inputIndex];
+        inputIndex++;
+        return response;
+    };
+
+    console.log("\nAttempting valid registration...");
+    app.register(mockPrompt);
+    console.log("\nAttempting login...");
+    app.login(mockPrompt);
+    console.log("\nCompleting user profile...");
+    app.viewProfile(mockPrompt);
+    console.log("\nAttempting to view completed profile...");
+    app.viewProfile(mockPrompt);
+
+    // Assert
+    console.log("\nChecking profile results...");
+    assert.strictEqual(app.users.length, 1, "Expected 1 user to be registered.");
+    assert.strictEqual(app.users[0].profile.status, "student", "User's profile status should be 'student'.");
+    assert.strictEqual(app.users[0].profile.tagline, "Aspiring Developer", "User's profile tagline should be 'Aspiring Developer'.");
+    assert.strictEqual(app.users[0].profile.description, "I am a software enthusiast", "User's profile description should be 'I am a software enthusiast'.");
+    assert.strictEqual(app.users[0].profile.experience.length, 1, "User should have 1 experience entry.");
+    assert.strictEqual(app.users[0].profile.experience[0].company, "Tech Corp", "User's experience company should be 'Tech Corp'.");
+    assert.strictEqual(app.users[0].profile.education.length, 1, "User should have 1 education entry.");
+    assert.strictEqual(app.users[0].profile.education[0].school, "Tech University", "User's education school should be 'Tech University'.");
+    assert.deepStrictEqual(app.users[0].profile.skills, ["JavaScript", "Node.js"], "User's skills should include 'JavaScript' and 'Node.js'.");
+
+    console.log("Test passed: User Registration, Login, Profile Completion, and Profile Viewing works as expected.");
+}
+
+// Run the test
+testUserRegistrationAndProfileCompletion();
+
+// Test case: User Registration, Invalid Password, Invalid Email, Valid Login and Logout
+function testRegistrationAndLoginLogout() {
+    console.log("Running test: Registration, Invalid Password, Invalid Email, Valid Login & Logout");
+    const app = new LinkedInApp();
+    const mockInputs = [
+        "JohnDoe",         // Username
+        "john@example.com", // Email
+        "R@1endra",         // Password
+
+        "Alice",            // Username
+        "john@example.com",    // Email
+
+        "JohnDoe",          // Username
+        "R@1endra",    
+        
+             "JohnDoe",
+             "john@example.com"  ,   // Password
+        "logout",           // Command
+    ];
+
+    let inputIndex = 0;
+    const mockPrompt = (message) => {
+        const response = mockInputs[inputIndex];
+        inputIndex++;
+        return response;
+    };
+    console.log("\nAttempting valid registration...");
+    app.register(mockPrompt);
+    console.log("\nAttempting registration with invalid password...");
+    app.login(mockPrompt);
+    console.log("\nAttempting registration with invalid email...");
+    app.login(mockPrompt);
+    console.log("\nAttempting valid login...");
+    app.login(mockPrompt);
+
+    // Assert
+    console.log("\nChecking registration and login/logout results...");
+    assert.strictEqual(app.users.length, 1, "Expected 1 user to be registered.");
+    assert.strictEqual(app.currentUser.username, "JohnDoe", "Login failed for user JohnDoe.");
+    console.log("Test passed: Registration, Invalid Password, Invalid Email, Valid Login works as expected.");
+}
+
+// Run the test
+testRegistrationAndLoginLogout();
+
+// Test case: User registration with edge cases
+function testUserRegistration() {
+    console.log("Running test: User Registration Edge Cases");
+    const app = new LinkedInApp();
+    const mockInputs = [
+        "JohnDoe",         // Username
+        "john@example.com", // Email
+        "R@1endra",      // Password
+        "JaneDoe",          // Username
+        "invalid-email",    // Email
+
+        "Alice",            // Username
+        "alice@example.com", // Email
+        "123",              // Password
+        "JohnDoe",
+        "jhnDoe",           // Username
+        "john@example.com",  // Email
+    ];
+
+    let inputIndex = 0;
+    const mockPrompt = (message) => {
+        const response = mockInputs[inputIndex];
+        inputIndex++;
+        return response;
+    };
+
+    console.log("\nAttempting valid registration...");
+    app.register(mockPrompt);
+    console.log("\nAttempting registration with invalid username...");
+    app.register(mockPrompt);
+    console.log("\nAttempting registration with invalid email...");
+    app.register(mockPrompt);
+    console.log("\nAttempting registration with invalid password...");
+    app.register(mockPrompt);
+    console.log("\nAttempting registration with invalid password...");
+    app.register(mockPrompt);
+    // Assert
+    console.log("\nChecking user registration results...");
+    assert.strictEqual(app.users.length, 1, "Expected 2 users to be registered.");
+    assert.strictEqual(app.users[0].username, "JohnDoe", "First user's username should be JohnDoe.");
+    assert.strictEqual(app.users[0].email, "john@example.com", "First user's email should be john@example.com.");
+
+
+    console.log("Test passed: User Registration Edge Cases works as expected.");
+}
+
+// Run the test
+testUserRegistration();

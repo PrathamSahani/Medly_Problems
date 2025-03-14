@@ -72,7 +72,7 @@ void validateInput(int &choice) {
 // menu
 int startApp() {
   while (true) {
-    cout << "Welcome to EmailWave!\n";
+    cout << "Welcome to Email App!\n";
     cout << "1. Login\n2. Register\n3. Exit\nChoose an option: ";
     int choice;
     cin >> choice;
@@ -86,7 +86,7 @@ int startApp() {
       registerUser();
       break;
     case 3:
-      cout << "Exiting EmailWave. Goodbye!" << endl;
+      cout << "Exiting Mail App. Goodbye!" << endl;
       return 0;
     default:
       cout << "Invalid option. Try again." << endl;

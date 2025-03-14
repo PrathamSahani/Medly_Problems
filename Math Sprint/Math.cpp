@@ -16,13 +16,13 @@ int player2Score = 0;
 
 int precedence(char op);
 int applyOperator(char op, int b, int a);
-string generateProblem(int level, int numberRange, vector<string>& operators);
+string generateProblem(int level, vector<string>& operators, int numberRange);
 int evaluateProblem(const string& problem);
 void displaySinglePlayerResults(int correct, int incorrect, int score, int difficultyLevel);
 void displayTwoPlayerResults(int p1Correct, int p1Incorrect, int p2Correct, int p2Incorrect);
-bool askQuestion(string player, int level, int numberRange, vector<string>& operators);
-void singlePlayerGame(int numQuestions, int numberRange, vector<string>& operators, int level);
-void twoPlayerGame(int numQuestions, int numberRange, vector<string>& operators, int level);
+bool askQuestion(string player, int level, vector<string>& operators, int numberRange);
+void singlePlayerGame(int numQuestions, vector<string>& operators, int numberRange, int level);
+void twoPlayerGame(int numQuestions, vector<string>& operators, int numberRange, int level);
 void customizeAndPlayGame(int mode);
 
 bool isValidOperator(const string& op);
@@ -109,9 +109,9 @@ void customizeAndPlayGame(int mode) {
     } while (level < 1 || level > 3);
 
     if (mode == 1) {
-        singlePlayerGame(numQuestions, numberRange, operators, level);
+        singlePlayerGame(numQuestions, operators, numberRange, level);
     } else if (mode == 2) {
-        twoPlayerGame(numQuestions, numberRange, operators, level);
+        twoPlayerGame(numQuestions, operators, numberRange, level);
     }
 }
 
@@ -124,8 +124,8 @@ bool isValidOperator(const string& op) {
     return op == "+" || op == "-" || op == "*" || op == "/";
 }
 
-bool askQuestion(string player, int level, int numberRange, vector<string>& operators) {
-    string problem = generateProblem(level, numberRange, operators);
+bool askQuestion(string player, int level,  vector<string>& operators, int numberRange) {
+    string problem = generateProblem(level, operators, numberRange);
     int correctAnswer = evaluateProblem(problem);
     int maxMarks = level == 1 ? 2 : 4;
     int attempts = 0;
@@ -172,13 +172,13 @@ bool askQuestion(string player, int level, int numberRange, vector<string>& oper
 }
 
 
-void singlePlayerGame(int numQuestions, int numberRange, vector<string>& operators, int level) {
+void singlePlayerGame(int numQuestions,  vector<string>& operators, int numberRange, int level) {
     int correctAnswers = 0;
     int incorrectAnswers = 0;
 
     for (int i = 1; i <= numQuestions; i++) {
         cout << "\nQuestion " << i << ":" << endl;
-        bool isCorrect = askQuestion("Single Player", level, numberRange, operators);
+        bool isCorrect = askQuestion("Single Player", level, operators, numberRange);
         if (isCorrect) {
             correctAnswers++;
         } else {
@@ -189,7 +189,7 @@ void singlePlayerGame(int numQuestions, int numberRange, vector<string>& operato
     displaySinglePlayerResults(correctAnswers, incorrectAnswers, player1Score, level);
 }
 
-void twoPlayerGame(int numQuestions, int numberRange, vector<string>& operators, int level) {
+void twoPlayerGame(int numQuestions, vector<string>& operators, int numberRange, int level) {
     int player1Correct = 0, player1Incorrect = 0;
     int player2Correct = 0, player2Incorrect = 0;
 
@@ -197,14 +197,14 @@ void twoPlayerGame(int numQuestions, int numberRange, vector<string>& operators,
         cout << "\nRound " << i << ":" << endl;
 
         cout << "Player 1's Turn:" << endl;
-        if (askQuestion("Player 1", level, numberRange, operators)) {
+        if (askQuestion("Player 1", level, operators, numberRange)) {
             player1Correct++;
         } else {
             player1Incorrect++;
         }
 
         cout << "Player 2's Turn:" << endl;
-        if (askQuestion("Player 2", level, numberRange, operators)) {
+        if (askQuestion("Player 2", level, operators, numberRange)) {
             player2Correct++;
         } else {
             player2Incorrect++;
@@ -214,7 +214,7 @@ void twoPlayerGame(int numQuestions, int numberRange, vector<string>& operators,
     displayTwoPlayerResults(player1Correct, player1Incorrect, player2Correct, player2Incorrect);
 }
 
-string generateProblem(int level, int numberRange, vector<string>& operators) {
+string generateProblem(int level, vector<string>& operators, int numberRange) {
     int numOperators = level == 1 ? 2 : level == 2 ? 4 : 8;
     string problem;
 

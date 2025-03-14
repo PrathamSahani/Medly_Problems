@@ -1,30 +1,30 @@
 import java.util.*;
 import java.io.*;
 
-public class test {
-  public static void main(String[] args) {
-      List<User> users = new ArrayList<>();
-        List<Team> teams = new ArrayList<>();
-        List<Task> tasks = new ArrayList<>();
-        AuthManager authManager = new AuthManager(users, teams, tasks);
+// public class test {
+//   public static void main(String[] args) {
+//       List<User> users = new ArrayList<>();
+//         List<Team> teams = new ArrayList<>();
+//         List<Task> tasks = new ArrayList<>();
+//         AuthManager authManager = new AuthManager(users, teams, tasks);
 
-        users.add(new User("admin", "password123", "admin"));
+//         users.add(new User("admin", "password123", "admin"));
 
-        String input = "admin\nadmin\npassword123\n1\nTask1\nDescription1\nyes\n1\n";
-        ByteArrayInputStream inputStream = new ByteArrayInputStream(input.getBytes());
-        System.setIn(inputStream);
+//         String input = "admin\nadmin\npassword123\n1\nTask1\nDescription1\nyes\n1\n";
+//         ByteArrayInputStream inputStream = new ByteArrayInputStream(input.getBytes());
+//         System.setIn(inputStream);
 
-        try {
-            Scanner scanner = new Scanner(System.in);
-            authManager.login(scanner);
+//         try {
+//             Scanner scanner = new Scanner(System.in);
+//             authManager.login(scanner);
 
-            assert false : "Task should not have been created without users or teams!";
-        } catch (Exception e) {
-            assert "No users registered yet.".equals(e.getMessage()) : "Incorrect error message!";
-            System.out.println("testAdminAssignTaskWithoutUsersOrTeams passed!");
-        }
-  }
-}
+//             assert false : "Task should not have been created without users or teams!";
+//         } catch (Exception e) {
+//             assert "No users registered yet.".equals(e.getMessage()) : "Incorrect error message!";
+//             System.out.println("testAdminAssignTaskWithoutUsersOrTeams passed!");
+//         }
+//   }
+// }
 
 
 // import java.io.ByteArrayInputStream;
@@ -164,72 +164,38 @@ public class test {
 
 
 
-// import java.io.*;
-// import java.util.*;
+import java.io.*;
+import java.util.*;
 
-// public class test {
-//     public static void main(String[] args) {
-//         List<User> users = new ArrayList<>();
-//         List<Task> tasks = new ArrayList<>();
-//         AuthManager authManager = new AuthManager(users, null, tasks);
+public class test {
+    public static void main(String[] args) {
+        List<User> users = new ArrayList<>();
+        List<Team> teams = new ArrayList<>();
+        List<Task> tasks = new ArrayList<>();
+        AuthManager authManager = new AuthManager(users, teams, tasks);
 
-//         users.add(new User("user1", "password123", "user"));
-//         users.add(new User("admin", "password123", "admin"));
+        List<String> members = Arrays.asList("user1", "user2");
+        teams.add(new Team("team1", "password123", members));
+        users.add(new User("admin", "password123", "admin"));
 
-//         tasks.add(new Task("Task1", "Description1", "user1"));
+        tasks.add(new Task("Task1", "Description1", "team1"));
 
-//         String input = "user\nuser1\npassword123\n1\n1\n3\nyes\nAdded Comment\n2\n";
-//         ByteArrayInputStream inputStream = new ByteArrayInputStream(input.getBytes());
-//         System.setIn(inputStream);
+        String input = "team\nteam1\npassword123\n1\n1\n3\nyes\nUpdated Comment\n3\n";
+        ByteArrayInputStream inputStream = new ByteArrayInputStream(input.getBytes());
+        System.setIn(inputStream);
 
-//         try {
-//             Scanner scanner = new Scanner(System.in);
-//             authManager.login(scanner);
+        try {
+            Scanner scanner = new Scanner(System.in);
+            authManager.login(scanner);
 
-//             assert "Completed".equals(tasks.get(0).status) : "Task status not updated correctly!";
-//             assert "Added Comment".equals(tasks.get(0).comments) : "Task comment not updated correctly!";
-//             System.out.println("testAdminAssignTaskToUserAndUpdateStatus passed!");
-//         } catch (AssertionError e) {
-//             System.err.println("AssertionError: " + e.getMessage());
-//         }
-//     }
-// }
-
-
-
-
-// import java.io.*;
-// import java.util.*;
-
-// public class test {
-//     public static void main(String[] args) {
-//         List<User> users = new ArrayList<>();
-//         List<Team> teams = new ArrayList<>();
-//         List<Task> tasks = new ArrayList<>();
-//         AuthManager authManager = new AuthManager(users, teams, tasks);
-
-//         List<String> members = Arrays.asList("user1", "user2");
-//         teams.add(new Team("team1", "password123", members));
-//         users.add(new User("admin", "password123", "admin"));
-
-//         tasks.add(new Task("Task1", "Description1", "team1"));
-
-//         String input = "team\nteam1\npassword123\n1\n1\n3\nyes\nUpdated Comment\n3\n";
-//         ByteArrayInputStream inputStream = new ByteArrayInputStream(input.getBytes());
-//         System.setIn(inputStream);
-
-//         try {
-//             Scanner scanner = new Scanner(System.in);
-//             authManager.login(scanner);
-
-//             assert "Running".equals(tasks.get(0).status) : "Task status not updated correctly!";
-//             assert "Updated Comment".equals(tasks.get(0).comments) : "Task comment not updated correctly!";
-//             System.out.println("testAdminAssignTaskToTeamAndUpdateStatus passed!");
-//         } catch (AssertionError e) {
-//             System.err.println("AssertionError: " + e.getMessage());
-//         }
-//     }
-// }
+            assert "Running".equals(tasks.get(0).status) : "Task status not updated correctly!";
+            assert "Updated Comment".equals(tasks.get(0).comments) : "Task comment not updated correctly!";
+            System.out.println("testAdminAssignTaskToTeamAndUpdateStatus passed!");
+        } catch (AssertionError e) {
+            System.err.println("AssertionError: " + e.getMessage());
+        }
+    }
+}
 
 
 // import java.io.*;

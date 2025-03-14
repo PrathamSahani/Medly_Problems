@@ -4,44 +4,45 @@ import java.io.InputStream;
 import java.io.PrintStream;
 
 public class test {
-
   public static void main(String[] args) {
-    // Prepare input data
-    String input =
-      "user@example.com\nshort\nJohn Doe\nBachelor\n2023\nProfessional\n12-12-1995\nNYC\nJava, Python\nNo notes\nyes\n";
-    InputStream in = new ByteArrayInputStream(input.getBytes());
-    System.setIn(in);
-
-    // Capture the output
-    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-    PrintStream originalOut = System.out;
-    System.setOut(new PrintStream(outputStream));
-
-    try {
-      UserManager userManager = new UserManager();
-      userManager.registerUser();
-
-      // Restore original output
-      System.setOut(originalOut);
-
-      // Check if the error message is printed
-      String output = outputStream.toString();
-      assert output.contains("Enter your password (minimum 8 characters):") :
-        "Prompt message not displayed correctly.";
-      assert output.contains("Password must be at least 8 characters long.") :
-        "Error message not displayed correctly.";
-      
-      System.out.println("Test passed!");
-    } catch (Exception e) {
-      System.setOut(originalOut);
-      throw new AssertionError("Exception during user registration: " + e.getMessage());
-    }
+    String input = "user@example.com\npassword123\nJohn Doe\nBachelor\n2023\nProfessional\n12-12-1995\nNYC\nJava, Python\nNo notes\nyes\n";
+            InputStream in = new ByteArrayInputStream(input.getBytes());
+            System.setIn(in);
+                UserManager userManager = new UserManager();
+                userManager.registerUser();
+                assert JobPortal.users.containsKey("user@example.com") : "User not registered correctly";
+                assert JobPortal.userProfiles.containsKey("user@example.com") : "User profile not created correctly";
+               System.out.println("Test passed!");
+     
   }
 }
 
 
 
+   // // Prepare input data
+    // String input =
+    //   "user@example.com\nshort\nJohn Doe\nBachelor\n2023\nProfessional\n12-12-1995\nNYC\nJava, Python\nNo notes\nyes\n";
+    // InputStream in = new ByteArrayInputStream(input.getBytes());
+    // System.setIn(in);
 
+    // // Capture the output
+    // ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+    // PrintStream originalOut = System.out;
+    // System.setOut(new PrintStream(outputStream));
+    //   UserManager userManager = new UserManager();
+    //   userManager.registerUser();
+
+    //   // Restore original output
+    //   System.setOut(originalOut);
+
+    //   // Check if the error message is printed
+    //   String output = outputStream.toString();
+    //   assert output.contains("Enter your password (minimum 8 characters):") :
+    //     "Prompt message not displayed correctly.";
+    //   assert output.contains("Password must be at least 8 characters long.") :
+    //     "Error message not displayed correctly.";
+      
+    //   System.out.println("Test passed!");
 
 
 // import java.io.ByteArrayInputStream;

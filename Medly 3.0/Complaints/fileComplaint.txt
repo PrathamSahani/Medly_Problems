@@ -1,0 +1,117 @@
+
+
+
+fileComplaint
+Allows logged-in user to file a complaint.
+Returns a success message with the complaint ID after filing the complaint.
+"Complaint filed successfully! Complaint ID: <complaintID>".
+If the user is not logged in or the session is invalid.
+"Please log in to file a complaint!".
+
+upvoteComplaint
+Allows a logged-in user to upvote a complaint (except their own).
+Returns a success message after upvoting.
+"Complaint <id> upvoted successfully!".
+If the user is not logged in, Errors are thrown "Please log in to upvote!"
+the complaint ID is invalid, Errors are thrown, "Invalid Complaint ID!"
+when the user tries to upvote their complaint, and Errors are thrown, "You cannot upvote your own complaint!"
+when the user has already upvoted, Errors are thrown, "You have already upvoted this complaint!".
+
+addComment
+Allows a logged-in user to add a comment to a complaint.
+Returns a success message after adding the comment.
+"Comment added to Complaint <id>.".
+If the user is not logged in, an Error is thrown "Please log in to comment!"
+When the complaint ID is invalid, "Invalid Complaint ID!".
+
+updateProfile
+Allows a logged-in user to update their phone number and location.
+Returns a success message after updating the profile.
+"Profile updated successfully!".
+If the user is not logged in, an Error is thrown "Please log in!"
+the phone number is invalid, an Error is thrown "Invalid phone number! Must be exactly 10 digits."
+the location is empty, an Error is thrown "Location cannot be empty.".
+
+giveFeedback
+Allows a logged-in user to provide feedback on a resolved complaint.
+Returns a success message after submitting feedback.
+"Thank you for your feedback on Complaint <id>!".
+If the user is not logged in Errors thrown, "Please log in!"
+the complaint ID is invalid Errors thrown, "Invalid Complaint ID!".
+
+generateReport
+Allows municipal staff to generate a report of all complaints.
+Returns a summary of complaints (total, resolved, in progress, urgent).
+A formatted string with complaint statistics.
+If the user is not logged in or is not municipal staff.
+"Unauthorized action!".
+
+viewComplaintsSorted
+Displays complaints sorted by urgency and upvotes.
+Returns a summary of sorted complaints.
+A formatted string with complaint details.
+If there are no complaints, Error thrown: "No complaints available.".
+
+assignComplaint
+Allows municipal staff to assign or unassign a complaint to a cleanup worker.
+Returns a success message after assigning or unassigning.
+"Complaint <id> assigned to <worker>." or "Complaint <id> has been unassigned.".
+If the user is not logged in Errors thrown, "Unauthorized action!"
+the complaint ID is invalid Errors thrown:, "Invalid Complaint ID!"
+the worker is not found Errors thrown, "Worker not found!".
+
+updateComplaint
+Allows a cleanup worker to update the status of an assigned complaint.
+Returns a success message after updating the complaint.
+"Complaint <id> updated to '<status>'.".
+If the user is not logged in Errors thrown:, "Unauthorized action!"
+If the complaint is not assigned to them, or the status is invalid Errors thrown: "Invalid status!".
+
+deleteComplaint
+Allows municipal staff to delete a complaint.
+Returns a success message after deletion.
+"Complaint <id> deleted successfully.".
+If the user is not logged in Errors thrown: "Unauthorized action!"
+the complaint ID is invalid, Errors thrown: "Complaint not found!".
+
+searchComplaints
+Allows searching for complaints by location or waste type.
+Returns a summary of matching complaints.
+A formatted string with search results.
+If no matching complaints are found.
+Error thrown: "No matching complaints found.".
+
+workerPerformance
+Allows municipal staff to view the performance of a cleanup worker.
+Returns a summary of assigned and resolved complaints for the worker.
+What it returns: A formatted string with performance details.
+If the user is not logged in Errors thrown: "Unauthorized action!"
+the worker is not found Errors thrown: "Worker not found!".
+
+exportComplaintsToCSV
+Allows municipal staff to export all complaints to a CSV format.
+Returns a CSV string.
+A CSV-formatted string with complaint details.
+If the user is not logged in or is not municipal staff.
+Error thrown: "Unauthorized action!".
+
+viewMyComplaints
+Allows a logged-in user to view their own complaints.
+Returns a summary of the user complaints.
+A formatted string with complaint details.
+If the user is not logged in or has no complaints.
+Error thrown: "Please log in!".
+
+markAsSpam
+Allows municipal staff to mark a complaint as spam.
+Returns a success message after marking as spam.
+ "Complaint <id> marked as spam.".
+If the user is not logged in, Errors thrown: "Unauthorized action!"
+the complaint ID is invalid, Errors thrown: "Complaint not found!".
+
+viewFeedback
+Allows municipal staff to view feedback on resolved complaints.
+Returns a summary of feedback.
+A formatted string with feedback details.
+If the user is not logged in Errors thrown:  "Unauthorized action!"
+no feedback is available, Errors thrown: "No feedback available.".

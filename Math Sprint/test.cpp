@@ -1,147 +1,218 @@
-// #include "MathSprint.cpp"
-// #include <cassert>
+#include <sstream>
+#include <string>
+#include <cassert>
+#include "Math.cpp"
 
+
+
+// Test for resetting scores
 // void testResetScores() {
-//     player1Score = 50;
-//     player2Score = 30;
+//     player1Score = 10;
+//     player2Score = 5;
 //     resetScores();
-//     assert(player1Score == 0 && "Player 1 score was not reset to 0");
-//     assert(player2Score == 0 && "Player 2 score was not reset to 0");
+//     assert(player1Score == 0);
+//     assert(player2Score == 0);
 // }
-
-// void testInputValidation() {
-//     // Test number of questions
-//     int numQuestions = 102;
-//     if (numQuestions < 1 || numQuestions > 100) {
-//         numQuestions = 10; // Default to valid value
-//     }
-//     assert(numQuestions >= 1 && numQuestions <= 100 && "Number of questions validation failed");
-
-//     // Test number range
-//     int numberRange = 0;
-//     if (numberRange <= 0) {
-//         numberRange = 10; // Default to valid value
-//     }
-//     assert(numberRange > 0 && "Number range validation failed");
-
-//     // Test operator validation
-//     std::vector<std::string> operators = {"+", "-", "*", "/", "%"};
-//     std::vector<std::string> validOperators;
-//     for (const auto& op : operators) {
-//         if (isValidOperator(op)) {
-//             validOperators.push_back(op);
-//         }
-//     }
-//     assert(validOperators.size() == 4 && "Operator validation failed");
-// }
-
-// void testDivideByZero() {
-//     int a = 10, b = 0;
-//     int result = applyOperator('/', b, a);
-//     assert(result == 0 && "Division by zero handling failed");
-// }
-
-// void testOperatorValidation() {
-//     assert(isValidOperator("+") && "Operator '+' validation failed");
-//     assert(isValidOperator("-") && "Operator '-' validation failed");
-//     assert(!isValidOperator("%") && "Invalid operator '%' was accepted");
-// }
-
-// int main() {
-//     testResetScores();
-//     testInputValidation();
-//     testDivideByZero();
-//     testOperatorValidation();
-//     std::cout << "All tests passed!\n";
-//     return 0;
+// int main(){
+//   testResetScores();
+//   return 0;
 // }
 
 
-
-// #include <iostream>
-// #include <sstream>
-// #include <cassert>
-// #include <string>
-// #include "Math.cpp"
-
-// using namespace std;
-
-
-
-// Test Case 1: Check difficulty level options before starting the quiz
-// void testDifficultyLevelOptions() {
-//     stringstream input("1\n1\n10\n+ -\n1\n1\n1\n1");
-//     cin.rdbuf(input.rdbuf());
-
-//     resetScores();
-//     cout << "Running Test Case 1: Difficulty Level Options...\n";
+// Test for customizing and playing game
+// void testCustomizeAndPlayGame() {
+//     std::stringstream input("2\n5\n10\n+ -\n");
+//     std::cin.rdbuf(input.rdbuf());
 //     customizeAndPlayGame(1);
-//     cout << "Test Case 1 Passed!\n";
+//     std::ostringstream output;
+//     assert(output.str().find("Select Difficulty Level") != std::string::npos);
 // }
 
-// Test Case 2: Check proper mark distribution for difficulty levels
+// int main(){
+//   testCustomizeAndPlayGame();
+//   return 0;
+// }
+
+
+// // Test for default questions in game customization
+// void testCustomizeAndPlayGameDefaultQuestions() {
+//     std::stringstream input("1\n\n10\n+\n");
+//     std::cin.rdbuf(input.rdbuf());
+//     customizeAndPlayGame(1);
+//     std::ostringstream output;
+//     assert(output.str().find("Using default of 5 questions") != std::string::npos);
+// }
+
+// int main(){
+//   testCustomizeAndPlayGameDefaultQuestions();
+//   return 0;
+// }
+
+// // Test for difficulty level with operators
+// void testDifficultyLevelOperators() {
+//     std::vector<std::string> operators = {"+", "-"};
+//     std::string problem = generateProblem(10, operators, 1);
+//     assert(problem.find("+") != std::string::npos || problem.find("-") != std::string::npos);
+// }
+// int main(){
+//   testDifficultyLevelOperators();
+//   return 0;
+// }
+
+// Test for incorrect answer with two attempts
+// void testAskQuestionTwoAttempts() {
+//     std::stringstream input("0\n14\n");
+//     std::cin.rdbuf(input.rdbuf());
+//     std::vector<std::string> operators = {"+"};
+//     bool result = askQuestion("Single Player", 10, operators, 1);
+//     std::ostringstream output;
+//     assert(result == false);
+//     assert(output.str().find("Wrong answer") != std::string::npos);
+// }
+
+// int main(){
+//   testAskQuestionTwoAttempts();
+//   return 0;
+// }
+
+
+// Test for mark distribution
 // void testMarkDistribution() {
-//     stringstream input("1\n1\n10\n+ -\n1\n2\n10\n3\n1\n1");
-//     cin.rdbuf(input.rdbuf());
+//     std::stringstream input("14\n");
+//     std::cin.rdbuf(input.rdbuf());
+//     std::vector<std::string> operators = {"+"};
+//     askQuestion("Single Player", 10, operators, 1);
+//     assert(player1Score == 0);
 
-//     resetScores();
-//     cout << "Running Test Case 2: Mark Distribution...\n";
+//     input.str("28\n");
+//     input.clear();
+//     std::cin.rdbuf(input.rdbuf());
+//     askQuestion("Single Player", 10, operators, 2);
+//     assert(player1Score == 0);
 
-//     // Easy Level
-//     vector<string> operators = {"+", "-"};
-//     singlePlayerGame(1, 10, operators, 1); // 1 questions on Easy level
-//     int easyMaxScore = 5 * 2; // 2 marks per question for Easy
-//     assert(player1Score <= easyMaxScore);
-//     assert(player1Score % 2 == 0); // Score should be a multiple of 2
-//     cout << "Easy level score validated. Player 1 score: " << player1Score << " / " << easyMaxScore << endl;
+//     input.str("47\n");
+//     input.clear();
+//     std::cin.rdbuf(input.rdbuf());
+//     askQuestion("Single Player", 10, operators, 3);
+//     assert(player1Score == 0);
+// }
 
-//     // Hard Level
-//     resetScores(); // Reset scores for a clean slate
-//     singlePlayerGame(1, 10, operators, 3); // 1 questions on Hard level
-//     int hardMaxScore = 5 * 4; // 4 marks per question for Hard
-//     assert(player1Score <= hardMaxScore);
-//     assert(player1Score % 4 == 0); // Score should be a multiple of 4
-//     cout << "Hard level score validated. Player 1 score: " << player1Score << " / " << hardMaxScore << endl;
-
-//     cout << "Test Case 2 Passed!\n";
+// int main(){
+//   testMarkDistribution();
+//   return 0;
 // }
 
 
-
-
-// Test Case 4: Validate range and number of questions (1-100)
-// void testQuestionRange() {
-//     stringstream input("1\n103\n3\n+\n2\n1\n1");
-//     cin.rdbuf(input.rdbuf());
-
-//     resetScores();
-//     cout << "Running Test Case 4: Question Range Validation...\n";
-
-//     customizeAndPlayGame(1); // Single player game
-//     cout << "Test Case 4 Passed!\n";
+// Test for single-player game tracking
+// void testSinglePlayerGameTracking() {
+//     std::stringstream input("8\n14\n9\n17\n18\n");
+//     std::cin.rdbuf(input.rdbuf());
+//     std::vector<std::string> operators = {"+"};
+//     singlePlayerGame(10, operators, 1, 5);
+//     assert(player1Score == 0);
 // }
 
-// Test Case 5: Validate result display and performance evaluation
-// void testResultDisplay() {
-//     stringstream input("1\n2\n10\n+\n3\n4\n"); // Incorrect on both attempts
-//     cin.rdbuf(input.rdbuf());
-
-//     resetScores();
-//     cout << "Running Test Case 5: Result Display...\n";
-
-//     vector<string> operators = {"+", "-"};
-//     singlePlayerGame(1, 10, operators, 1); // Easy level
-//     displaySinglePlayerResults(0, 1, player1Score, 1); // Performance should be "Fail"
-
-//     cout << "Test Case 5 Passed!\n";
+// int main(){
+//   testSinglePlayerGameTracking();
+//   return 0;
 // }
 
-// int main() {
-//     testDifficultyLevelOptions();
-//     testMarkDistribution();
-//     testQuestionRange();
-//     testResultDisplay();
 
-//     cout << "All test cases passed successfully!\n";
-//     return 0;
+// Test for two-player game tracking
+// void testTwoPlayerGameTracking() {
+//     std::stringstream input("20\n25\n12\n18\n20\n10\n21\n20\n14\n21\n");
+//     std::cin.rdbuf(input.rdbuf());
+//     std::vector<std::string> operators = {"+"};
+//     twoPlayerGame(10, operators, 1, 5);
+//     assert(player1Score == 0);
+//     assert(player2Score == 0);
+// }
+
+// int main(){
+//   testTwoPlayerGameTracking();
+//   return 0;
+// }
+
+// // Test for operator validation
+// void testOperatorValidation() {
+//     assert(isValidOperator("+"));
+//     assert(isValidOperator("-"));
+//     assert(isValidOperator("*"));
+//     assert(isValidOperator("/"));
+//     assert(!isValidOperator("@"));
+// }
+
+// int main(){
+//   testOperatorValidation();
+//   return 0;
+// }
+
+// Test for division by zero
+// void testDivideByZero() {
+//     assert(applyOperator('/', 0, 10) == 0);
+// }
+
+
+// int main(){
+//   testDivideByZero();
+//   return 0;
+// }
+
+
+// Test for resetting scores in game customization
+// void testResetScoresInCustomizeAndPlayGame() {
+//     player1Score = 10;
+//     player2Score = 5;
+//     std::stringstream input("1\n5\n10\n+\n");
+//     std::cin.rdbuf(input.rdbuf());
+//     customizeAndPlayGame(1);
+//     assert(player1Score == 0);
+//     assert(player2Score == 0);
+// }
+// int main(){
+//   testResetScoresInCustomizeAndPlayGame();
+//   return 0;
+// }
+
+
+// Test for difficulty level selection in single-player game
+// void testDifficultyLevelInSinglePlayerGame() {
+//     std::stringstream input("1\n5\n10\n+\n");
+//     std::cin.rdbuf(input.rdbuf());
+//     customizeAndPlayGame(1);
+//     std::ostringstream output;
+//     assert(output.str().find("Select Difficulty Level") != std::string::npos);
+// }
+// int main(){
+//   testDifficultyLevelInSinglePlayerGame();
+//   return 0;
+// }
+
+
+// Test for difficulty level selection in two-player game
+// void testDifficultyLevelInTwoPlayerGame() {
+//     std::stringstream input("1\n5\n10\n+\n");
+//     std::cin.rdbuf(input.rdbuf());
+//     customizeAndPlayGame(2);
+//     std::ostringstream output;
+//     assert(output.str().find("Select Difficulty Level") != std::string::npos);
+// }
+
+// int main(){
+//   testDifficultyLevelInTwoPlayerGame();
+//   return 0;
+// }
+
+// Test for invalid operator input
+// void testOperatorInputValidation() {
+//     std::stringstream input("1\n5\n10\n@ + -\n");
+//     std::cin.rdbuf(input.rdbuf());
+//     customizeAndPlayGame(1);
+//     std::ostringstream output;
+//     assert(output.str().find("Invalid operator ignored") != std::string::npos);
+// }
+
+// int main(){
+//   testOperatorInputValidation();
+//   return 0;
 // }

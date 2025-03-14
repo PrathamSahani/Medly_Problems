@@ -111,7 +111,7 @@ public class QuizApp {
         questions.add(new Question(questionText, option1, option2, option3, option4, correctOption));
         System.out.println("Question added successfully!");
     }
-
+    
     //register user 
     public static void registerUser() {
         System.out.println("\n=== Register ===");
@@ -128,12 +128,6 @@ public class QuizApp {
             System.out.println("Passwords do not match. Try again.");
             return;
         }
-
-        if (users.containsKey(email)) {
-            System.out.println("Email is already registered. Try logging in.");
-            return;
-        }
-
         users.put(email, new User(username, email, password));
         System.out.println("Registration successful!");
     }

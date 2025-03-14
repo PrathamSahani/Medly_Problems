@@ -1,9 +1,6 @@
-const readline = require('readline');
+const prompt = require("prompt-sync")();
 
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout
-});
+
 
 class User {
   constructor(username, email, password) {
@@ -57,17 +54,15 @@ class LinkedInApp {
     this.messengerChats = new Map();
   }
 
-  prompt(question) {
-    return new Promise(resolve => rl.question(question, resolve));
-  }
+ 
 
-  async register() {
-    const username = await this.prompt("Enter username: ");
+  register(prompt) {
+    const username = prompt("Enter username: ");
     if (this.users.some(user => user.username === username)) {
       console.log("Username already exists. Please choose another username.");
       return;
     }
-    const email = await this.prompt("Enter email: ");
+    const email = prompt("Enter email: ");
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       console.log("Invalid email format. Please enter a valid email.");
@@ -77,7 +72,7 @@ class LinkedInApp {
       console.log("Email already registered. Please use another email.");
       return;
     }
-    const password = await this.prompt("Enter password: ");
+    const password = prompt("Enter password: ");
     if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*]/.test(password)) {
       console.log("Password must be at least 8 characters long and include letters, numbers, and a special character.");
       return;
@@ -86,9 +81,9 @@ class LinkedInApp {
     console.log("Registration successful!");
   }
 
-  async login() {
-    const username = await this.prompt("Enter username: ");
-    const password = await this.prompt("Enter password: ");
+  login(prompt) {
+    const username = prompt("Enter username: ");
+    const password = prompt("Enter password: ");
     if (!username || !password) {
       console.log("Username and password cannot be empty.");
       return;
@@ -136,17 +131,17 @@ class LinkedInApp {
     console.log(`\nSkills: ${profile.skills ? profile.skills.join(", ") : "N/A"}`);
   }
 
-  async viewProfile() {
+  viewProfile(prompt) {
     if (!this.currentUser.profile) this.currentUser.profile = {};
 
     if (Object.keys(this.currentUser.profile).length > 0) {
       this.displayProfile(this.currentUser.profile);
-      const editOption = await this.prompt("Do you want to edit your profile? (yes/no): ");
-      if (editOption.toLowerCase() === "yes") {
-        await this.editProfile();
+      const editOption = prompt("Do you want to edit your profile? (yes/no): ");
+      if (editOption === "yes") {
+        this.editProfile();
       } else {
-        const deleteOption = await this.prompt("Do you want to delete your complete profile? (yes/no): ");
-        if (deleteOption.toLowerCase() === "yes") {
+        const deleteOption = prompt("Do you want to delete your complete profile? (yes/no): ");
+        if (deleteOption === "yes") {
           this.currentUser.profile = {};
           console.log("Profile deleted successfully. Returning to the main menu.");
         }
@@ -154,59 +149,59 @@ class LinkedInApp {
       return;
     }
 
-    const isStudent = await this.prompt("Are you a student or looking for a job? (student/job): ");
+    const isStudent = prompt("Are you a student or looking for a job? (student/job): ");
     this.currentUser.profile.status = isStudent;
 
-    const tagline = await this.prompt("Enter your profile tagline: ");
+    const tagline = prompt("Enter your profile tagline: ");
     this.currentUser.profile.tagline = tagline;
 
-    const addDescription = await this.prompt("Do you want to add a description? (yes/no): ");
+    const addDescription = prompt("Do you want to add a description? (yes/no): ");
     if (addDescription.toLowerCase() === "yes") {
-      const description = await this.prompt("Enter your description: ");
+      const description = prompt("Enter your description: ");
       this.currentUser.profile.description = description;
     }
 
-    const addExperience = await this.prompt("Do you want to add experience? (yes/no): ");
+    const addExperience = prompt("Do you want to add experience? (yes/no): ");
     if (addExperience.toLowerCase() === "yes") {
       this.currentUser.profile.experience = [];
       while (true) {
-        const company = await this.prompt("Enter company name: ");
-        const jobDescription = await this.prompt("Enter job description: ");
-        const mode = await this.prompt("Enter mode (e.g., remote/on-site): ");
-        const joinDate = await this.prompt("Enter join date: ");
-        const endDate = await this.prompt("Enter end date (or 'present'): ");
+        const company = prompt("Enter company name: ");
+        const jobDescription = prompt("Enter job description: ");
+        const mode = prompt("Enter mode (e.g., remote/on-site): ");
+        const joinDate = prompt("Enter join date: ");
+        const endDate = prompt("Enter end date (or 'present'): ");
 
         this.currentUser.profile.experience.push({ company, jobDescription, mode, joinDate, endDate });
 
-        const addMore = await this.prompt("Do you want to add more experiences? (yes/no): ");
+        const addMore = prompt("Do you want to add more experiences? (yes/no): ");
         if (addMore.toLowerCase() === "no") break;
       }
     }
 
-    const addEducation = await this.prompt("Do you want to add education? (yes/no): ");
+    const addEducation = prompt("Do you want to add education? (yes/no): ");
     if (addEducation.toLowerCase() === "yes") {
       this.currentUser.profile.education = [];
       while (true) {
-        const school = await this.prompt("Enter school/college name: ");
-        const className = await this.prompt("Enter class/degree: ");
-        const percentage = await this.prompt("Enter percentage: ");
-        const yearFrom = await this.prompt("Enter year from: ");
-        const yearTo = await this.prompt("Enter year to: ");
+        const school = prompt("Enter school/college name: ");
+        const className = prompt("Enter class/degree: ");
+        const percentage = prompt("Enter percentage: ");
+        const yearFrom = prompt("Enter year from: ");
+        const yearTo = prompt("Enter year to: ");
 
         this.currentUser.profile.education.push({ school, className, percentage, yearFrom, yearTo });
 
-        const addMore = await this.prompt("Do you want to add more education? (yes/no): ");
+        const addMore = prompt("Do you want to add more education? (yes/no): ");
         if (addMore.toLowerCase() === "no") break;
       }
     }
 
-    const addSkills = await this.prompt("Do you want to add skills? (yes/no): ");
+    const addSkills = prompt("Do you want to add skills? (yes/no): ");
     if (addSkills.toLowerCase() === "yes") {
-      const skills = await this.prompt("Enter skills (comma-separated): ");
+      const skills = prompt("Enter skills (comma-separated): ");
       this.currentUser.profile.skills = skills.split(",").map(skill => skill.trim());
     }
 
-    const confirm = await this.prompt("Do you want to confirm all details? (yes/no): ");
+    const confirm = prompt("Do you want to confirm all details? (yes/no): ");
     if (confirm.toLowerCase() === "yes") {
       console.log("Profile updated successfully!");
     } else {
@@ -214,35 +209,35 @@ class LinkedInApp {
     }
   }
 
-  async editProfile() {
+  editProfile(prompt) {
     this.displayProfile(this.currentUser.profile);
-    const editOption = await this.prompt("What do you want to edit? (username/email/tagline/description/experience/education/skills): ");
+    const editOption = prompt("What do you want to edit? (username/email/tagline/description/experience/education/skills): ");
 
     switch (editOption) {
       case "username":
-        this.currentUser.username = await this.prompt("Enter new username: ");
+        this.currentUser.username = prompt("Enter new username: ");
         break;
       case "email":
-        this.currentUser.email = await this.prompt("Enter new email: ");
+        this.currentUser.email = prompt("Enter new email: ");
         break;
       case "tagline":
-        this.currentUser.profile.tagline = await this.prompt("Enter new tagline: ");
+        this.currentUser.profile.tagline = prompt("Enter new tagline: ");
         break;
       case "description":
-        this.currentUser.profile.description = await this.prompt("Enter new description: ");
+        this.currentUser.profile.description = prompt("Enter new description: ");
         break;
       case "experience":
         console.log("Current Experiences:");
         this.currentUser.profile.experience.forEach((exp, index) => {
           console.log(`  ${index + 1}. Company: ${exp.company}, Job Description: ${exp.jobDescription}, Mode: ${exp.mode}, Join Date: ${exp.joinDate}, End Date: ${exp.endDate}`);
         });
-        const experienceIndex = await this.prompt("Enter the index of the experience to edit: ");
+        const experienceIndex = prompt("Enter the index of the experience to edit: ");
         const updatedExperience = {
-          company: await this.prompt("Enter company name: "),
-          jobDescription: await this.prompt("Enter job description: "),
-          mode: await this.prompt("Enter mode: "),
-          joinDate: await this.prompt("Enter join date: "),
-          endDate: await this.prompt("Enter end date: ")
+          company: prompt("Enter company name: "),
+          jobDescription: prompt("Enter job description: "),
+          mode: prompt("Enter mode: "),
+          joinDate: prompt("Enter join date: "),
+          endDate: prompt("Enter end date: ")
         };
         this.currentUser.profile.experience[experienceIndex - 1] = updatedExperience;
         break;
@@ -251,18 +246,18 @@ class LinkedInApp {
         this.currentUser.profile.education.forEach((edu, index) => {
           console.log(`  ${index + 1}. School: ${edu.school}, Class: ${edu.className}, Percentage: ${edu.percentage}, Year: ${edu.yearFrom} to ${edu.yearTo}`);
         });
-        const educationIndex = await this.prompt("Enter the index of the education to edit: ");
+        const educationIndex = prompt("Enter the index of the education to edit: ");
         const updatedEducation = {
-          school: await this.prompt("Enter school/college name: "),
-          className: await this.prompt("Enter class/degree: "),
-          percentage: await this.prompt("Enter percentage: "),
-          yearFrom: await this.prompt("Enter year from: "),
-          yearTo: await this.prompt("Enter year to: ")
+          school: prompt("Enter school/college name: "),
+          className: prompt("Enter class/degree: "),
+          percentage: prompt("Enter percentage: "),
+          yearFrom: prompt("Enter year from: "),
+          yearTo: prompt("Enter year to: ")
         };
         this.currentUser.profile.education[educationIndex - 1] = updatedEducation;
         break;
       case "skills":
-        this.currentUser.profile.skills = (await this.prompt("Enter new skills (comma-separated): ")).split(",").map(skill => skill.trim());
+        this.currentUser.profile.skills = (prompt("Enter new skills (comma-separated): ")).split(",").map(skill => skill.trim());
         break;
       default:
         console.log("Invalid option.");
@@ -270,28 +265,28 @@ class LinkedInApp {
     console.log("Profile updated successfully!");
   }
 
-  async createPost() {
+  createPost(prompt) {
     if (!this.currentUser) {
       console.log("Please log in to create a post.");
       return;
     }
 
-    const existingPostChoice = await this.prompt("Do you want to create a new post? (yes/no): ");
+    const existingPostChoice = prompt("Do you want to create a new post? (yes/no): ");
     if (existingPostChoice.toLowerCase() === "no") {
       console.log("Redirecting to your dashboard...");
       return; // No options are shown; user is redirected.
     }
 
-    const name = await this.prompt("Enter post name: ");
-    const postType = await this.prompt("Enter post type: ");
-    const description = await this.prompt("Enter post description: ");
+    const name = prompt("Enter post name: ");
+    const postType = prompt("Enter post type: ");
+    const description = prompt("Enter post description: ");
 
     const newPost = new Post(this.postIdCounter++, name, postType, description, this.currentUser.username);
     this.posts.push(newPost);
     console.log("Post created successfully!");
   }
 
-  async displayAllPosts() {
+  displayAllPosts(prompt) {
     if (this.posts.length === 0) {
       console.log("No posts available.");
       return;
@@ -302,7 +297,7 @@ class LinkedInApp {
       console.log(`${post.id}. ${post.name} (${post.postType}) by ${post.author}`);
     });
 
-    const postId = parseInt(await this.prompt("Enter the post number to view details: "), 10);
+    const postId = parseInt(prompt("Enter the post number to view details: "), 10);
     const post = this.posts.find(p => p.id === postId);
 
     if (post) {
@@ -322,7 +317,7 @@ class LinkedInApp {
         actions.push("edit", "delete");
       }
 
-      const actionChoice = await this.prompt(`Do you want to ${actions.join("/")} this post? (none to skip): `);
+      const actionChoice = prompt(`Do you want to ${actions.join("/")} this post? (none to skip): `);
       switch (actionChoice.toLowerCase()) {
         case "like":
           if (!post.likedBy || !post.likedBy.includes(this.currentUser.username)) {
@@ -336,16 +331,16 @@ class LinkedInApp {
           break;
 
         case "comment":
-          const comment = await this.prompt("Enter your comment: ");
+          const comment = prompt("Enter your comment: ");
           post.comments.push(`${this.currentUser.username}: ${comment}`);
           console.log("Comment added successfully!");
           break;
 
         case "edit":
           if (post.author === this.currentUser.username) {
-            post.name = await this.prompt("Enter new post name: ");
-            post.postType = await this.prompt("Enter new post type: ");
-            post.description = await this.prompt("Enter new post description: ");
+            post.name = prompt("Enter new post name: ");
+            post.postType = prompt("Enter new post type: ");
+            post.description = prompt("Enter new post description: ");
             console.log("Post updated successfully!");
           } else {
             console.log("You are not authorized to edit this post.");
@@ -354,7 +349,7 @@ class LinkedInApp {
 
         case "delete":
           if (post.author === this.currentUser.username) {
-            const confirmDelete = await this.prompt("Are you sure you want to delete this post? (yes/no): ");
+            const confirmDelete = prompt("Are you sure you want to delete this post? (yes/no): ");
             if (confirmDelete.toLowerCase() === "yes") {
               this.posts = this.posts.filter(p => p.id !== post.id);
               console.log("Post deleted successfully!");
@@ -376,7 +371,7 @@ class LinkedInApp {
     }
   }
 
-  async messengerChat() {
+  messengerChat(prompt) {
     if (!this.currentUser) {
       console.log("Please log in to chat.");
       return;
@@ -389,7 +384,7 @@ class LinkedInApp {
       }
     });
 
-    const recipientIndex = parseInt(await this.prompt("Enter the number of the user to start chat with: "), 10) - 1;
+    const recipientIndex = parseInt(prompt("Enter the number of the user to start chat with: "), 10) - 1;
     const recipient = this.users[recipientIndex];
 
     if (!recipient || recipient.username === this.currentUser.username) {
@@ -415,7 +410,7 @@ class LinkedInApp {
 
     let exitChat = false;
     while (!exitChat) {
-      const message = await this.prompt("Enter your message: ");
+      const message = prompt("Enter your message: ");
       if (message.toLowerCase() === 'exit') {
         exitChat = true;
       } else {
@@ -427,7 +422,7 @@ class LinkedInApp {
     console.log("Exiting chat.");
   }
 
-  async displayAllUsers() {
+  displayAllUsers() {
     if (this.users.length === 0) {
       console.log("No users registered.");
       return;
@@ -438,7 +433,7 @@ class LinkedInApp {
       console.log(`${index + 1}. ${user.username} - ${user.profile.tagline || "No tagline available"}`);
     });
 
-    const userIndex = parseInt(await this.prompt("Enter the number of the user to view their profile: "), 10) - 1;
+    const userIndex = parseInt(prompt("Enter the number of the user to view their profile: "), 10) - 1;
 
     if (userIndex >= 0 && userIndex < this.users.length) {
       const selectedUser = this.users[userIndex];
@@ -454,26 +449,26 @@ class LinkedInApp {
     }
   }
 
-  async mainMenu() {
+  mainMenu() {
     while (true) {
       console.log("\n--- LinkedIn App ---");
       if (!this.currentUser) {
         console.log("1. Register\n2. Login\n3. Exit");
-        const choice = await this.prompt("Choose an option: ");
+        const choice = prompt("Choose an option: ");
 
-        if (choice === "1") await this.register();
-        else if (choice === "2") await this.login();
+        if (choice === "1") this.register();
+        else if (choice === "2") this.login();
         else if (choice === "3") break;
         else console.log("Invalid choice.");
       } else {
         console.log("1. View Profile\n2. Create Post\n3. View All Posts\n4. View all Users\n5. Messengers\n6. Logout");
-        const choice = await this.prompt("Choose an option: ");
+        const choice = prompt("Choose an option: ");
 
-        if (choice === "1") await this.viewProfile();
-        else if (choice === "2") await this.createPost();
-        else if (choice === "3") await this.displayAllPosts();
-        else if (choice === "4") await this.displayAllUsers();
-        else if (choice === "5") await this.messengerChat();
+        if (choice === "1") this.viewProfile();
+        else if (choice === "2") this.createPost();
+        else if (choice === "3") this.displayAllPosts();
+        else if (choice === "4") this.displayAllUsers();
+        else if (choice === "5") this.messengerChat();
         else if (choice === "6") this.logout();
         else console.log("Invalid choice.");
       }
@@ -481,7 +476,11 @@ class LinkedInApp {
   }
 }
 
-const app = new LinkedInApp();
-app.mainMenu();
+// const app = new LinkedInApp();
+// app.mainMenu();
 
-module.exports = { LinkedInApp };
+module.exports = { LinkedInApp, Post, User };
+
+
+// ===============
+

@@ -138,57 +138,55 @@ int main() {
 //   return 0;
 // }
 
-// // Test case for profile deletion
-// void testProfileDeletion() {
-//     // Register a user
-//     std::string input = "validUser\nvalid@example.com\npassword123"; // Register user
-//     std::istringstream input_stream(input);
-//     std::cin.rdbuf(input_stream.rdbuf());
-//     registerUser();
+// Test case for profile deletion
+void testProfileDeletion() {
+    // Register a user
+    std::string input = "validUser\nvalid@example.com\npassword123"; // Register user
+    std::istringstream input_stream(input);
+    std::cin.rdbuf(input_stream.rdbuf());
+    registerUser();
 
-//     // Logging in before deletion
-//     loggedInUser = "validUser";
-//     users["validUser"] = "password123";
+    // Logging in before deletion
+    loggedInUser = "validUser";
+    users["validUser"] = "password123";
 
-//     // Capture output stream to validate messages
-//     std::ostringstream output_stream;
-//     std::streambuf* original_cout = std::cout.rdbuf(output_stream.rdbuf());
+    // Capture output stream to validate messages
+    std::ostringstream output_stream;
+    std::streambuf* original_cout = std::cout.rdbuf(output_stream.rdbuf());
 
-//     // Try to delete profile without confirmation
-//     input = "no"; // Profile deletion canceled
-//     std::istringstream input_stream_cancel(input);
-//     std::cin.rdbuf(input_stream_cancel.rdbuf());
-//     deleteProfile();
+    // Try to delete profile without confirmation
+    input = "no"; // Profile deletion canceled
+    std::istringstream input_stream_cancel(input);
+    std::cin.rdbuf(input_stream_cancel.rdbuf());
+    deleteProfile();
 
-//     // Validate that profile is not deleted and correct message is shown
-//     assert(users.find("validUser") != users.end());
-//     assert(output_stream.str().find("Profile deletion canceled.") != std::string::npos); // Validate cancellation message
+    // Validate that profile is not deleted and correct message is shown
+    assert(users.find("validUser") != users.end());
+    assert(output_stream.str().find("Profile deletion canceled.") != std::string::npos); // Validate cancellation message
 
-//     // Clear the output stream for next validation
-//     output_stream.str("");
-//     output_stream.clear();
+    // Clear the output stream for next validation
+    output_stream.str("");
+    output_stream.clear();
 
-//     // Try to delete profile with confirmation
-//     input = "yes"; // Profile deletion confirmed
-//     std::istringstream input_stream_confirm(input);
-//     std::cin.rdbuf(input_stream_confirm.rdbuf());
-//     deleteProfile();
+    // Try to delete profile with confirmation
+    input = "yes"; // Profile deletion confirmed
+    std::istringstream input_stream_confirm(input);
+    std::cin.rdbuf(input_stream_confirm.rdbuf());
+    deleteProfile();
 
-//     // Assert that the profile is deleted
-//     assert(users.find("validUser") == users.end()); // Profile should be deleted
-//     assert(output_stream.str().find("Profile deleted successfully.") != std::string::npos); // Validate success message
+    // Assert that the profile is deleted
+    assert(users.find("validUser") == users.end()); // Profile should be deleted
+    assert(output_stream.str().find("Profile deleted successfully.") != std::string::npos); // Validate success message
 
-//     // Restore original output stream
-//     std::cout.rdbuf(original_cout);
-// }
+    // Restore original output stream
+    std::cout.rdbuf(original_cout);
+}
 
-// int main() {
-//     testProfileDeletion();
-//     std::cout << "Profile deletion test passed." << std::endl;
-//     return 0;
-// }
-
-
+int main() {
+    testProfileDeletion();
+    std::cout << "Profile deletion test passed." << std::endl;
+    return 0;
+}
 
 
 
@@ -197,106 +195,108 @@ int main() {
 
 
 
-// void testEditProfile() {
-//     // Setup: Log in and initialize user data
-//     loggedInUser = "validUser";
-//     users["validUser"] = "password123";
-//     emails["validUser"] = "valid@example.com";
 
-//     // Capture output stream for validating error messages
-//     std::ostringstream output_stream;
-//     std::streambuf* original_cout = std::cout.rdbuf(output_stream.rdbuf());
 
-//     // Test username edit with confirmation
-//     {
-//         std::string input = "1\nnewUser\ny\n"; // Select username edit, provide new username, confirm with 'y'
-//         std::istringstream input_stream(input);
-//         std::cin.rdbuf(input_stream.rdbuf());
-//         editProfile();
+void testEditProfile() {
+    // Setup: Log in and initialize user data
+    loggedInUser = "validUser";
+    users["validUser"] = "password123";
+    emails["validUser"] = "valid@example.com";
 
-//         // Assert username is updated
-//         assert(users.find("validUser") == users.end()); // Old username should be removed
-//         assert(users.find("newUser") != users.end());   // New username should exist
-//         assert(loggedInUser == "newUser");              // Logged-in user should update
-//     }
+    // Capture output stream for validating error messages
+    std::ostringstream output_stream;
+    std::streambuf* original_cout = std::cout.rdbuf(output_stream.rdbuf());
 
-//     // Test invalid username edit with confirmation
-//     {
-//         output_stream.str(""); // Clear output stream
-//         std::string input = "1\nab\ny\n"; // Provide invalid username (less than 3 characters)
-//         std::istringstream input_stream(input);
-//         std::cin.rdbuf(input_stream.rdbuf());
-//         editProfile();
+    // Test username edit with confirmation
+    {
+        std::string input = "1\nnewUser\ny\n"; // Select username edit, provide new username, confirm with 'y'
+        std::istringstream input_stream(input);
+        std::cin.rdbuf(input_stream.rdbuf());
+        editProfile();
 
-//         // Assert username is not updated
-//         assert(users.find("newUser") != users.end()); // Username should remain unchanged
-//         assert(loggedInUser == "newUser");           // Logged-in user should remain unchanged
+        // Assert username is updated
+        assert(users.find("validUser") == users.end()); // Old username should be removed
+        assert(users.find("newUser") != users.end());   // New username should exist
+        assert(loggedInUser == "newUser");              // Logged-in user should update
+    }
 
-//         // Validate error message
-//         assert(output_stream.str().find("Username must be at least 3 characters long.") != std::string::npos);
-//     }
+    // Test invalid username edit with confirmation
+    {
+        output_stream.str(""); // Clear output stream
+        std::string input = "1\nab\ny\n"; // Provide invalid username (less than 3 characters)
+        std::istringstream input_stream(input);
+        std::cin.rdbuf(input_stream.rdbuf());
+        editProfile();
 
-//     // Test password edit with confirmation
-//     {
-//         std::string input = "3\nnewPasswor@123\ny\n"; // Select password edit, provide new password, confirm with 'y'
-//         std::istringstream input_stream(input);
-//         std::cin.rdbuf(input_stream.rdbuf());
-//         editProfile();
+        // Assert username is not updated
+        assert(users.find("newUser") != users.end()); // Username should remain unchanged
+        assert(loggedInUser == "newUser");           // Logged-in user should remain unchanged
 
-//         // Assert password is updated
-//         assert(users["newUser"] == "newPasswor@123"); // New password should be saved
-//     }
+        // Validate error message
+        assert(output_stream.str().find("Username must be at least 3 characters long.") != std::string::npos);
+    }
 
-//     // Test password edit with invalid password
-//     {
-//         output_stream.str(""); // Clear output stream
-//         std::string input = "3\nshort\ny\n"; // Provide invalid password
-//         std::istringstream input_stream(input);
-//         std::cin.rdbuf(input_stream.rdbuf());
-//         editProfile();
+    // Test password edit with confirmation
+    {
+        std::string input = "3\nnewPasswor@123\ny\n"; // Select password edit, provide new password, confirm with 'y'
+        std::istringstream input_stream(input);
+        std::cin.rdbuf(input_stream.rdbuf());
+        editProfile();
 
-//         // Assert password is not updated
-//         assert(users["newUser"] == "newPasswor@123"); // Password should remain unchanged
+        // Assert password is updated
+        assert(users["newUser"] == "newPasswor@123"); // New password should be saved
+    }
 
-//         // Validate error message
-//         assert(output_stream.str().find("Password must be at least 8 characters long and include at least one special character.") != std::string::npos);
-//     }
+    // Test password edit with invalid password
+    {
+        output_stream.str(""); // Clear output stream
+        std::string input = "3\nshort\ny\n"; // Provide invalid password
+        std::istringstream input_stream(input);
+        std::cin.rdbuf(input_stream.rdbuf());
+        editProfile();
 
-//     // Test email edit with confirmation
-//     {
-//         std::string input = "2\nnewemail@example.com\ny\n"; // Select email edit, provide new email, confirm with 'y'
-//         std::istringstream input_stream(input);
-//         std::cin.rdbuf(input_stream.rdbuf());
-//         editProfile();
+        // Assert password is not updated
+        assert(users["newUser"] == "newPasswor@123"); // Password should remain unchanged
 
-//         // Assert email is updated
-//         assert(emails["newUser"] == "newemail@example.com"); // Email should be updated
-//     }
+        // Validate error message
+        assert(output_stream.str().find("Password must be at least 8 characters long and include at least one special character.") != std::string::npos);
+    }
 
-//     // Test email edit with invalid email format
-//     {
-//         output_stream.str(""); // Clear output stream
-//         std::string input = "2\ninvalidemail\ny\n"; // Provide invalid email
-//         std::istringstream input_stream(input);
-//         std::cin.rdbuf(input_stream.rdbuf());
-//         editProfile();
+    // Test email edit with confirmation
+    {
+        std::string input = "2\nnewemail@example.com\ny\n"; // Select email edit, provide new email, confirm with 'y'
+        std::istringstream input_stream(input);
+        std::cin.rdbuf(input_stream.rdbuf());
+        editProfile();
 
-//         // Assert email is not updated
-//         assert(emails["newUser"] == "newemail@example.com"); // Email should remain unchanged
+        // Assert email is updated
+        assert(emails["newUser"] == "newemail@example.com"); // Email should be updated
+    }
 
-//         // Validate error message
-//         assert(output_stream.str().find("Invalid email format.") != std::string::npos);
-//     }
+    // Test email edit with invalid email format
+    {
+        output_stream.str(""); // Clear output stream
+        std::string input = "2\ninvalidemail\ny\n"; // Provide invalid email
+        std::istringstream input_stream(input);
+        std::cin.rdbuf(input_stream.rdbuf());
+        editProfile();
 
-//     // Restore original std::cout buffer
-//     std::cout.rdbuf(original_cout);
-// }
+        // Assert email is not updated
+        assert(emails["newUser"] == "newemail@example.com"); // Email should remain unchanged
 
-// int main() {
-//     testEditProfile();
-//     std::cout << "Profile edit test passed.\n";
-//     return 0;
-// }
+        // Validate error message
+        assert(output_stream.str().find("Invalid email format.") != std::string::npos);
+    }
+
+    // Restore original std::cout buffer
+    std::cout.rdbuf(original_cout);
+}
+
+int main() {
+    testEditProfile();
+    std::cout << "Profile edit test passed.\n";
+    return 0;
+}
 
 // #include <cassert>
 // #include <iostream>
@@ -482,54 +482,54 @@ int main() {
 
 
 
-// // Test cases
-// void testRegistrationValidation() {
-//   stringstream output_stream;
-//   streambuf *old_cout = cout.rdbuf(output_stream.rdbuf());
+// Test cases
+void testRegistrationValidation() {
+  stringstream output_stream;
+  streambuf *old_cout = cout.rdbuf(output_stream.rdbuf());
 
-//   // Test invalid username
-//   string input = "AB\nvalid@example.com\nValid@123";
-//   istringstream input_stream(input);
-//   cin.rdbuf(input_stream.rdbuf());
-//   registerUser();
-//   assert(output_stream.str().find("Username must be at least 3 characters long.") != string::npos);
+  // Test invalid username
+  string input = "AB\nvalid@example.com\nValid@123";
+  istringstream input_stream(input);
+  cin.rdbuf(input_stream.rdbuf());
+  registerUser();
+  assert(output_stream.str().find("Username must be at least 3 characters long.") != string::npos);
 
-//   // Test invalid email
-//   output_stream.str(""); // Clear previous output
-//   input = "ValidUser\ninvalid-email\nValid@123";
-//   input_stream.str(input);
-//   input_stream.clear();
-//   cin.rdbuf(input_stream.rdbuf());
-//   registerUser();
-//   assert(output_stream.str().find("Invalid email format.") != string::npos);
+  // Test invalid email
+  output_stream.str(""); // Clear previous output
+  input = "ValidUser\ninvalid-email\nValid@123";
+  input_stream.str(input);
+  input_stream.clear();
+  cin.rdbuf(input_stream.rdbuf());
+  registerUser();
+  assert(output_stream.str().find("Invalid email format.") != string::npos);
 
-//   // Test invalid password
-//   output_stream.str(""); // Clear previous output
-//   input = "ValidUser\nvalid@example.com\npassword";
-//   input_stream.str(input);
-//   input_stream.clear();
-//   cin.rdbuf(input_stream.rdbuf());
-//   registerUser();
-//   assert(output_stream.str().find("Password must be at least 8 characters long and include at least one special character.") != string::npos);
+  // Test invalid password
+  output_stream.str(""); // Clear previous output
+  input = "ValidUser\nvalid@example.com\npassword";
+  input_stream.str(input);
+  input_stream.clear();
+  cin.rdbuf(input_stream.rdbuf());
+  registerUser();
+  assert(output_stream.str().find("Password must be at least 8 characters long and include at least one special character.") != string::npos);
 
-//   // Test valid registration
-//   output_stream.str(""); // Clear previous output
-//   input = "NewUser\nnewuser@example.com\nValid@1234";
-//   input_stream.str(input);
-//   input_stream.clear();
-//   cin.rdbuf(input_stream.rdbuf());
-//   registerUser();
-//   assert(output_stream.str().find("Registration successful. You can now login.") != string::npos);
-//   assert(users.find("NewUser") != users.end());
-//   assert(emails.find("NewUser") != emails.end());
+  // Test valid registration
+  output_stream.str(""); // Clear previous output
+  input = "NewUser\nnewuser@example.com\nValid@1234";
+  input_stream.str(input);
+  input_stream.clear();
+  cin.rdbuf(input_stream.rdbuf());
+  registerUser();
+  assert(output_stream.str().find("Registration successful. You can now login.") != string::npos);
+  assert(users.find("NewUser") != users.end());
+  assert(emails.find("NewUser") != emails.end());
 
-//   // Restore original cout
-//   cout.rdbuf(old_cout);
+  // Restore original cout
+  cout.rdbuf(old_cout);
 
-//   cout << "All tests passed!" << endl;
-// }
+  cout << "All tests passed!" << endl;
+}
 
-// int main() {
-//   testRegistrationValidation();
-//   return 0;
-// }
+int main() {
+  testRegistrationValidation();
+  return 0;
+}

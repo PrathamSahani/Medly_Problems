@@ -404,7 +404,7 @@ class TaskManager {
 }
 
 // Main application class
-public class TaskManagementApp {
+public class TaskManagementAp {
     public static void main(String[] args) {
         List<User> users = new ArrayList<>();
         List<Team> teams = new ArrayList<>();

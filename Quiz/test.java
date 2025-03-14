@@ -2,14 +2,6 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.io.*;
 
-import java.io.*;
-import java.util.*;
-import java.util.concurrent.*;
-import java.io.*;
-import java.util.*;
-
-import java.util.Scanner;
-
 // valid/invalid registration check
 public class test {
 
